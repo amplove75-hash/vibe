@@ -119,6 +119,9 @@
       r.innerHTML = `<div class="card"><p class="lead" style="margin-bottom:12px">${esc(s.tip || '')}</p><div class="prompt">${esc(s.text)}</div><div class="row"><button class="btn pri" data-do="cp">📋 복사하기</button><a class="btn green" href="${L.GEMINI}" target="_blank" rel="noopener noreferrer">Gemini 열기</a></div></div>`;
       acts(r, { cp: () => copy(s.text, '복사했어요! Gemini에 붙여넣으세요.') });
     },
+    link(r, s) {
+      r.innerHTML = `<div class="card"><ol class="howto">${s.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><p class="muted" style="margin:12px 0">${esc(s.tip || '')}</p><a class="btn pri big" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(s.btn || '사이트 열기')}</a></div>`;
+    },
     build(r, s, X) {
       const slot = s.slot, gm = () => ((X.d().gm || {})[slot] || {})[X.cid] || {};
       r.innerHTML = `<div class="g2"><div class="card"><p class="muted" style="margin-bottom:10px">${esc(s.tip || 'Gemini가 만든 코드를 처음부터 끝까지 복사해서 붙여넣어요.')}</p>
@@ -244,6 +247,7 @@
         $('#pc', r).textContent = `내 말로 고친 학생 ${ps.filter((c) => has((d.prm || {})[c])).length}/${ps.length}명 · 카드를 누르면 프롬프트가 보여요`;
         $('#pl', r).innerHTML = ps.map((c) => { const t = has((d.prm || {})[c]) || L.prompt((d.plan || {})[c]), h = (t.match(/\([^)]*\)/g) || []).length; return `<button class="gcard" data-do="see" data-id="${esc(c)}"><b>${esc(X.nameOf(c))}</b><div class="small">${has((d.prm || {})[c]) ? '✏️ 내 말로 고침' : '자동 프롬프트'}</div><div class="small ${h ? 'bad' : ''}">${h ? `빈칸 ${h}개` : '✔ 빈칸 없음'}</div></button>`; }).join(''); };
     },
+    link(r, s) { r.innerHTML = `<div class="card"><ol class="howto big-list">${s.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><p class="lead" style="margin-top:14px">${esc(s.tip || '')}</p><p style="margin-top:14px"><a class="btn big" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(s.btn || '사이트 열기')} (시범 보이기)</a></p></div>`; },
     copy(r, s) { r.innerHTML = `<div class="card"><h2 class="big" style="margin-bottom:12px">${esc(s.title || '')}</h2><div class="prompt big-text">${esc(s.text)}</div><p class="lead">${esc(s.tip || '')}</p></div>`; },
     build(r, s, X) {
       const slot = s.slot;
