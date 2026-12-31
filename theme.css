@@ -1,0 +1,87 @@
+/* PPT 디자인: 수업 슬라이드(5~8차시)와 같은 네이비 + 4색 띠 + 흰 카드. html에 data-theme="ppt"일 때만 적용돼요. */
+@font-face { font-family: 'Paperlogy'; font-weight: 400 500; font-display: swap; src: url('lib/fonts/Paperlogy-5Medium.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 600; font-display: swap; src: url('lib/fonts/Paperlogy-6SemiBold.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 700; font-display: swap; src: url('lib/fonts/Paperlogy-7Bold.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 800; font-display: swap; src: url('lib/fonts/Paperlogy-8ExtraBold.woff2') format('woff2'); }
+@font-face { font-family: 'Paperlogy'; font-weight: 900; font-display: swap; src: url('lib/fonts/Paperlogy-9Black.woff2') format('woff2'); }
+
+html[data-theme=ppt] {
+  --bg: #f3f6fa; --bg2: #f3f6fa; --card: #fcfdfe; --card2: #e6ecfb; --line: #141b2d; --text: #141b2d; --sub: #4a5568;
+  --accent: #d63a26; --yellow: #ffc72c; --green: #138048; --blue: #2a52cf; --bad: #c2301d; --good: #11733f;
+  --mint: #e2f3ea; --rose: #fbe7e3; --edge: #dce3ec; --shadow: 0 6px 18px rgba(20, 27, 45, .07);
+  --day: #2a52cf; --dayink: #2a52cf; --dayon: #fff; --daysoft: #e6ecfb;
+}
+/* 차시마다 슬라이드와 같은 색 (빨강, 파랑, 초록, 노랑) */
+html[data-theme=ppt]:is([data-day='1'], [data-day='5']) { --day: #d63a26; --dayink: #c2301d; --daysoft: #fbe7e3; }
+html[data-theme=ppt]:is([data-day='3'], [data-day='7']) { --day: #138048; --dayink: #11733f; --daysoft: #e2f3ea; }
+html[data-theme=ppt]:is([data-day='4'], [data-day='8']) { --day: #ffc72c; --dayink: #8a6100; --dayon: #141b2d; --daysoft: #fff4d1; }
+
+[data-theme=ppt] body { background: var(--bg); font-family: 'Paperlogy', 'Pretendard', 'Malgun Gothic', system-ui, sans-serif; font-weight: 500; }
+[data-theme=ppt] :is(h1, .disp, .logo, .sticker, .vs, .gcard .t, .codebox, .enter .name, .roomcode, .joincode) { font-family: 'Paperlogy', 'Pretendard', 'Malgun Gothic', sans-serif; font-weight: 800; letter-spacing: -.02em; }
+[data-theme=ppt] :is(h2, h3) { font-weight: 800; }
+[data-theme=ppt] h1[data-kick]::before { content: attr(data-kick); display: table; font-size: 1rem; font-weight: 700; letter-spacing: 0; line-height: 1.5; background: var(--day); color: var(--dayon); padding: 1px 10px; border-radius: 6px; margin-bottom: 8px; }
+[data-theme=ppt] .lead { font-weight: 500; }
+[data-theme=ppt] :is(.logo b, .enter .name b) { font-weight: 900; }
+
+/* 맨 위 4색 띠 */
+[data-theme=ppt] .track { height: 8px; border: 0; background: linear-gradient(90deg, #d63a26 25%, #2a52cf 25% 50%, #138048 50% 75%, #ffc72c 75%); }
+[data-theme=ppt] .sticky { display: flex; flex-direction: column-reverse; }
+[data-theme=ppt] .sticky .top { background: var(--line); color: #fcfdfe; }
+[data-theme=ppt] .sticky .logo b { color: var(--yellow); }
+
+/* 버튼과 카드: 얇은 선 + 옅은 그림자 */
+[data-theme=ppt] .btn { border: 1.5px solid var(--edge); border-radius: 12px; box-shadow: 0 2px 6px rgba(20, 27, 45, .06); font-weight: 700; }
+[data-theme=ppt] .btn:hover { transform: none; border-color: #9aa3b5; box-shadow: 0 4px 10px rgba(20, 27, 45, .1); }
+[data-theme=ppt] .btn:active { transform: translateY(1px); box-shadow: none; }
+[data-theme=ppt] .btn:is(.pri, .on) { border-color: var(--yellow); }
+[data-theme=ppt] .btn.green { border-color: var(--good); } [data-theme=ppt] .btn.red { border-color: var(--accent); }
+[data-theme=ppt] .btn.danger { border-color: #e6b3ab; box-shadow: none; }
+[data-theme=ppt] .sticky .btn:not(.pri, .on) { background: #1d2740; border-color: #34405c; color: #fcfdfe; box-shadow: none; }
+[data-theme=ppt] .card { border: 1px solid var(--edge); border-radius: 16px; }
+[data-theme=ppt] .g3 > .card { border-top: 5px solid var(--day); }
+[data-theme=ppt] .g3 > .card:nth-child(1) { border-top-color: #d63a26; } [data-theme=ppt] .g3 > .card:nth-child(2) { border-top-color: #2a52cf; } [data-theme=ppt] .g3 > .card:nth-child(3) { border-top-color: #138048; }
+[data-theme=ppt] .input { background: #fff; border: 1.5px solid #9aa3b5; border-radius: 10px; }
+[data-theme=ppt] .prompt { background: var(--daysoft); border: 1.5px dashed var(--dayink); border-radius: 12px; }
+[data-theme=ppt] .ticket { background: var(--daysoft); color: var(--dayink); border: 0; border-radius: 8px; padding: 3px 12px; font-weight: 700; }
+[data-theme=ppt] .sticky .ticket { background: var(--yellow); color: var(--line); }
+[data-theme=ppt] .sticker { background: var(--yellow); color: var(--line); border: 0; border-radius: 8px; box-shadow: none; transform: none; font-size: 1.1rem; }
+
+/* 접속 화면은 슬라이드 표지처럼 */
+[data-theme=ppt] body:has(.enter) { background: var(--line); }
+[data-theme=ppt] .enter { color: #fcfdfe; } [data-theme=ppt] .enter .name b { color: var(--yellow); }
+[data-theme=ppt] .enter :is(.card, .gcard, .btn) { color: var(--text); } [data-theme=ppt] .enter #names .muted { color: #bfc8da; }
+
+/* 투표와 고르기 */
+[data-theme=ppt] .vs { border: 0; border-radius: 18px; } [data-theme=ppt] .vs.sel { outline: 5px solid var(--yellow); outline-offset: 3px; }
+[data-theme=ppt] .vs.sel::after { border: 0; border-radius: 8px; transform: none; font-weight: 700; }
+[data-theme=ppt] .opt { border: 1.5px solid var(--edge); border-radius: 12px; box-shadow: none; font-weight: 700; } [data-theme=ppt] .opt[aria-pressed=true] { background: var(--daysoft); border-color: var(--dayink); }
+[data-theme=ppt] .bar-track { border: 0; background: var(--edge); height: 26px; } [data-theme=ppt] .bar-fill { background: var(--day); border-radius: 999px; }
+
+/* 쪽지, 목록 */
+[data-theme=ppt] .memo { background: #fff4d1; border: 0; border-top: 5px solid #ffc72c; border-radius: 12px; transform: none; box-shadow: var(--shadow); }
+[data-theme=ppt] .memo:nth-child(3n+2) { background: #fbe7e3; border-color: #d63a26; } [data-theme=ppt] .memo:nth-child(3n) { background: #e6ecfb; border-color: #2a52cf; }
+[data-theme=ppt] .heart { border: 1.5px solid #9aa3b5; } [data-theme=ppt] .heart[aria-pressed=true] { border-color: var(--accent); }
+[data-theme=ppt] :is(canvas, .frame, .plan img, .qr) { border: 1.5px solid var(--edge); border-radius: 14px; }
+[data-theme=ppt] .err { border: 0; border-left: 6px solid var(--accent); border-radius: 12px; }
+[data-theme=ppt] .gcard { border: 1px solid var(--edge); border-radius: 16px; box-shadow: var(--shadow); } [data-theme=ppt] .gcard::before { height: 6px; border: 0; }
+[data-theme=ppt] .gcard:nth-child(4n+1)::before { background: #d63a26; } [data-theme=ppt] .gcard:nth-child(4n+2)::before { background: #2a52cf; } [data-theme=ppt] .gcard:nth-child(4n+3)::before { background: #138048; } [data-theme=ppt] .gcard:nth-child(4n)::before { background: #ffc72c; }
+[data-theme=ppt] button.gcard:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(20, 27, 45, .12); }
+[data-theme=ppt] .chip { border: 0; border-radius: 10px; font-weight: 700; }
+
+/* 선생님 화면 */
+[data-theme=ppt] .tab { border: 1.5px solid var(--edge); border-radius: 10px; box-shadow: none; font-weight: 700; } [data-theme=ppt] .tab.on { background: var(--day); border-color: var(--day); color: var(--dayon); }
+[data-theme=ppt] .grp { border-radius: 8px; font-weight: 700; }
+[data-theme=ppt] .roomcode { border: 0; border-radius: 10px; box-shadow: none; color: var(--line); letter-spacing: .1em; }
+[data-theme=ppt] details.note ul { background: #fff4d1; border-radius: 12px; }
+[data-theme=ppt] .rank { border-bottom: 1px solid var(--edge); } [data-theme=ppt] .rank .disp { color: var(--dayink); } [data-theme=ppt] .rank:first-child .disp { color: var(--line); }
+[data-theme=ppt] .award.w0 { background: #fff4d1; } [data-theme=ppt] .award.w0.w0 { border-top-color: #ffc72c; }
+[data-theme=ppt] .db-error { border: 0; } [data-theme=ppt] .modal { background: rgba(20, 27, 45, .78); }
+
+/* 기획서 고치기 */
+[data-theme=ppt] .prow { border-top-color: var(--edge); } [data-theme=ppt] .prow .input { background: transparent; border-color: transparent; } [data-theme=ppt] .prow .input:hover { border-color: #9aa3b5; }
+[data-theme=ppt] .prow .input:focus { background: #fff; border-color: var(--blue); } [data-theme=ppt] .prow.need .input { background: var(--rose); border-color: var(--bad); }
+
+/* 발표 만들기 */
+[data-theme=ppt] .num { border: 0; } [data-theme=ppt] .pbox { border: 1.5px dashed #9aa3b5; } [data-theme=ppt] .sline { border: 1px solid var(--edge); border-radius: 12px; }
+[data-theme=ppt] .tslide { border: 1px solid var(--edge); border-top: 8px solid #d63a26; border-radius: 16px; box-shadow: var(--shadow); } [data-theme=ppt] .tslide.s1 { border-top-color: #2a52cf; } [data-theme=ppt] .tslide.s2 { border-top-color: #138048; } [data-theme=ppt] .tslide img { border: 1px solid var(--edge); }
+[data-theme=ppt] .stage { background: var(--bg); } [data-theme=ppt] .tslide.sc { border-top-color: #ffc72c; }

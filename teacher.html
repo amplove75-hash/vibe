@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 게임 공방 · 강사</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="lib/blackhansans.css">
+<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="theme.css?v=1">
+<link rel="stylesheet" href="app.css?v=1">
+<style>
+  body { font-size: 18px; }
+  .sticky { position: sticky; top: 0; z-index: 10; } .track { height: 14px; }
+  .top { display: flex; align-items: center; gap: 10px; padding: 10px 20px; background: var(--card); flex-wrap: wrap; margin: 0; }
+  .roomcode { font-family: 'Black Han Sans', sans-serif; font-size: 1.6rem; letter-spacing: .14em; background: var(--yellow); padding: 0 14px 0 18px; border-radius: 999px; border: 3px solid var(--line); box-shadow: 0 3px 0 var(--line); }
+  .grp { color: #fff; background: var(--line); padding: 3px 12px; border-radius: 999px; font-size: .8rem; font-weight: 900; margin-left: 8px; } .grp:first-child { margin-left: 0; }
+  main { padding: 18px 20px 100px; max-width: 1400px; margin: 0 auto; }
+  .ctrl { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; justify-content: center; }
+  .qr { background: #fff; border: 3px solid var(--line); border-radius: 16px; padding: 14px; line-height: 0; display: inline-block; } .qr svg { width: 300px; height: 300px; }
+  .joincode { font-family: 'Black Han Sans', sans-serif; font-size: clamp(6rem, 14vw, 11rem); line-height: 1; letter-spacing: .08em; color: var(--accent); }
+  .joinurl { font-size: 1.5rem; font-weight: 900; word-break: break-all; }
+  .rank { display: grid; grid-template-columns: 70px 1fr auto; gap: 12px; align-items: center; padding: 10px 6px; border-bottom: 2.5px dashed var(--card2); font-size: 1.5rem; font-weight: 800; } .rank .disp { font-size: 2rem; }
+  .goal { color: var(--sub); font-weight: 700; margin-top: 4px; }
+  .btn.lockon { background: var(--accent); color: #fff; }
+</style>
+<script>try { if (localStorage.getItem('vibe_theme') === 'ppt') document.documentElement.dataset.theme = 'ppt'; } catch (e) { /* */ }</script>
+</head>
+<body>
+<div id="demo" class="demo-banner" hidden></div>
+<div class="sticky"><div id="top" class="top"></div><div class="track"></div></div>
+<nav id="lnav" class="lnav" aria-label="차시"></nav>
+<main id="main"><p class="muted center" style="margin-top:30vh">불러오는 중…</p></main>
+<div id="bot" class="botnav" hidden></div>
+<div id="overlay"></div><div id="toast" role="status"></div>
+<script src="lib/qrcode.js"></script>
+<script src="config.js?v=1"></script>
+<script src="common.js?v=1"></script>
+<script src="frame.js?v=1"></script>
+<script src="ui.js?v=1"></script>
+<script src="lessons.js?v=1"></script>
+<script src="steps.js?v=1"></script>
+<script>
+(async function () {
+  const { DB, esc, $, toast, acts, watch, joinUrl } = VP, L = L16, main = $('#main'), top = $('#top'), lnav = $('#lnav'), bot = $('#bot'), ov = $('#overlay'), APP = 'ai16';
+  const mode = await DB.init(); let net = true;
+  if (mode === 'demo') { $('#demo').hidden = false; $('#demo').textContent = DB.error ? '체험 모드 (연결 실패: ' + DB.error + ')' : '체험 모드예요: 이 컴퓨터의 다른 탭에서만 학생 화면과 연결돼요'; }
+  const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* */ } } };
+  const RK = mode === 'demo' ? 'ai16_t_demo' : 'ai16_t_rooms';
+  const KEYS = ['meta', 'phase', 'players', 'ans', 'memo', 'heart', 'plan', 'rev', 'prm', 'gm', 'fb', 'shown', 'rx', 'best'];
+  let room = '', data = null, unsub = null, key = '', view = null;
+  const P = (p) => `rooms/${room}/${p}`, pl = () => data.players || {}, N = () => Object.keys(pl()).length, nameOf = (c) => (pl()[c] || {}).name || '?';
+  const ph = () => data.phase || {}, cur = () => L.find(ph().s);
+  const isOpen = (k) => !!((data.meta || {}).open || {})[k];
+  const X = { d: () => data, P, nameOf, pl, n: N, isOpen, setOpen: (k, v) => DB.set(P(`meta/open/${k}`), v || null), setPh: (o) => DB.update(P('phase'), { ...o, t: Date.now() }), modal: (h, m) => modal(h, m) };
+  const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
+  VP.online((v) => { net = v; if (data && room) drawTop(true); });
+
+  /* ---------- 반 고르기 ---------- */
+  function leave() { if (unsub) unsub(); unsub = null; room = ''; data = null; key = ''; view = null; history.replaceState(null, '', location.pathname + (mode === 'demo' ? '?demo=1' : '')); }
+  function picker(msg) {
+    leave(); ov.innerHTML = ''; lnav.innerHTML = ''; bot.hidden = true; main.onclick = null; VP.theme(VP.isPpt() ? 'ppt' : '', 0);
+    top.innerHTML = '<div class="logo">AI <b>게임 공방</b></div><span class="ticket">강사</span>';
+    const rs = store.get(RK, []);
+    main.innerHTML = `<h1 style="font-size:3rem">오늘 수업할 반을 열어요</h1><p class="lead">인공지능 · 바이브코딩 · AI 윤리 16차시. 반마다 방을 하나 만들면 학생들이 숫자 4개로 들어와요.</p><p role="alert" style="color:var(--bad);font-weight:800;margin:10px 0">${esc(msg || '')}</p>
+      <div class="g2"><form class="card" id="nf"><h2>새 반 만들기</h2><div class="row" style="margin-top:14px"><input id="rn" class="input grow" style="width:auto" maxlength="20" aria-label="반 이름" placeholder="예: 2학년 3반"><button class="btn pri">만들기</button></div></form>
+      <form class="card" id="of"><h2>번호로 다시 열기</h2><div class="row" style="margin-top:14px"><input id="rc" class="input grow" style="width:auto" maxlength="4" inputmode="numeric" aria-label="방 번호" placeholder="0000"><button class="btn">열기</button></div></form></div>
+      <form class="card" id="bf" style="margin-top:20px"><h2>백업 파일로 반 되살리기</h2><div class="row" style="margin-top:12px"><input id="bk" type="file" accept=".json,application/json" class="input grow" style="width:auto" aria-label="백업 파일"><button class="btn green">되살리기</button></div></form>
+      ${rs.length ? `<h2 style="margin:30px 0 14px">이 컴퓨터에서 연 반</h2><div class="gal">${rs.map((r) => `<button class="gcard" data-do="open" data-c="${esc(r.c)}"><div class="t" style="font-size:2rem;letter-spacing:.1em">${esc(r.c)}</div><b>${esc(r.n)}</b></button>`).join('')}</div>` : ''}
+      <p class="muted" style="margin-top:30px">예시 게임 23종은 <a href="game.html">game.html</a>에 있어요. 수업 중에는 [🎮 게임 열기]로 연 게임만 학생에게 보여요.</p>`;
+    acts(main, { open: (b) => open(b.dataset.c) });
+    $('#of').onsubmit = (e) => { e.preventDefault(); const v = $('#rc').value.trim(); /^\d{4}$/.test(v) ? open(v) : toast('숫자 4개를 입력해 주세요.'); };
+    $('#nf').onsubmit = async (e) => {
+      e.preventDefault(); const b = $('#nf button'), name = $('#rn').value.trim() || '우리 반'; b.disabled = true; let c = '';
+      for (let i = 0; i < 40 && !c; i++) { const x = String(1000 + Math.floor(Math.random() * 9000)); if (!(await DB.get(`rooms/${x}/meta`))) c = x; }
+      if (c && await DB.set(`rooms/${c}`, { meta: { name, app: APP, created: Date.now(), theme: VP.isPpt() ? 'ppt' : null }, phase: { s: null, t: Date.now() } })) open(c); else { b.disabled = false; toast('반을 만들지 못했어요. 인터넷을 확인해 주세요.'); }
+    };
+    $('#bf').onsubmit = async (e) => {
+      e.preventDefault(); const f = $('#bk').files[0]; if (!f) return toast('백업 파일을 먼저 골라 주세요.');
+      let j = null; try { j = JSON.parse(await f.text()); } catch (x) { /* */ }
+      if (!j || j.type !== 'ai16-backup' || !/^\d{4}$/.test(j.room || '') || !j.data || !j.data.meta || j.data.meta.app !== APP) return toast('AI 게임 공방 백업 파일이 아니에요.');
+      const m = await DB.get(`rooms/${j.room}/meta`); if (m && !confirm(`${j.room}번 반(${m.name})이 이미 있어요. 백업 내용으로 바꿀까요?`)) return;
+      if (await DB.set(`rooms/${j.room}`, j.data)) { toast('반을 되살렸어요!'); open(j.room); }
+    };
+  }
+  async function open(c) {
+    const m = await DB.get(`rooms/${c}/meta`);
+    if (!m || m.app !== APP) { store.set(RK, store.get(RK, []).filter((r) => r.c !== c)); return picker(`${c}번 반이 없어요.`); }
+    store.set(RK, [{ c, n: m.name }, ...store.get(RK, []).filter((r) => r.c !== c)].slice(0, 12));
+    if (unsub) unsub(); room = c; key = ''; history.replaceState(null, '', location.pathname + '?room=' + c + (mode === 'demo' ? '&demo=1' : ''));
+    unsub = watch(c, KEYS, (d) => { data = d; if (!d.meta) return picker('반이 삭제됐어요.'); render(); });
+  }
+
+  /* ---------- 위 줄, 차시 줄, 아래 줄 ---------- */
+  function drawTop(force) {
+    const open = L.GAMES.filter((g) => isOpen(g.k)).length, k = [N(), net, ph().lock, open, VP.isPpt(), data.meta.name].join('|');
+    if (!force && top.dataset.k === k) return; top.dataset.k = k;
+    top.innerHTML = `<div class="logo">AI <b>게임 공방</b></div><button class="roomcode" data-do="qr" title="눌러서 QR 크게">${esc(room)}</button><b>${esc(data.meta.name)} · ${N()}명</b><span class="small">${mode === 'demo' ? '체험 모드' : net ? '🟢 실시간' : '🔴 끊김'}</span><span class="grow"></span>
+      <button class="btn sm ${ph().lock ? 'lockon' : ''}" data-do="lock" title="학생 화면을 잠시 가려요">${ph().lock ? '👀 집중 중 (풀기)' : '👀 집중시키기'}</button><button class="btn sm" data-do="arc">🎮 게임 열기${open ? ` (${open})` : ''}</button><button class="btn sm" data-do="att">출석</button>
+      <a class="btn sm" href="${esc(joinUrl(room))}" target="_blank" rel="noopener">학생 화면</a><button class="btn sm" data-do="theme">🎨 ${VP.isPpt() ? 'PPT' : '기본'}</button><button class="btn sm" data-do="set">설정</button><button class="btn sm" data-do="pick">반 바꾸기</button>`;
+  }
+  acts(top, {
+    qr: showQR, att: attendance, arc: arcade, set: settings, pick: () => picker(),
+    lock() { X.setPh({ lock: !ph().lock || null }); },
+    theme() { DB.set(P('meta/theme'), VP.isPpt() ? null : 'ppt'); },
+  });
+  function go(id) { const s = L.find(id); if (!s) return; DB.set(P('phase'), { s: id, t: Date.now() }); }
+  function drawNav() {
+    const s = cur(), li = s ? s.li : -1; let part = '';
+    lnav.innerHTML = L.LESSONS.map((l, i) => `${l.part !== part ? (part = l.part, `<span class="grp">${esc(part)}</span>`) : ''}<button class="lbtn ${i === li ? 'on' : ''}" data-do="ls" data-i="${i}" title="${esc(l.title)}">${l.n}<small>차시</small></button>`).join('');
+    const i = s ? L.STEPS.indexOf(s) : -1, pv = L.STEPS[i - 1], nx = L.STEPS[i + 1];
+    bot.hidden = false;
+    bot.innerHTML = `<button class="btn" data-do="prev" ${pv ? '' : 'disabled'}>◀ 이전</button><b>${s ? `${L.LESSONS[li].n}차시 ${s.si + 1}/${L.LESSONS[li].steps.length}` : '시작 전'}</b><button class="btn pri" data-do="next" ${i < 0 || nx ? '' : 'disabled'}>${nx ? `다음 ▶ ${esc(nx.lb)}` : i < 0 ? '1차시 시작 ▶' : '끝'}</button>`;
+  }
+  acts(lnav, { ls(b) { const l = L.LESSONS[+b.dataset.i]; go(l.steps[0].id); } });
+  const step = (d) => { const s = cur(), i = s ? L.STEPS.indexOf(s) : -1, t = L.STEPS[i + d] || (i < 0 && d > 0 ? L.STEPS[0] : null); if (t) go(t.id); };
+  acts(bot, { prev: () => step(-1), next: () => step(1) });
+  addEventListener('keydown', (e) => { // 발표용 리모컨 (PageUp / PageDown)
+    if (!room || ov.innerHTML || document.querySelector('.stage') || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.key === 'PageDown') { e.preventDefault(); step(1); } else if (e.key === 'PageUp') { e.preventDefault(); step(-1); }
+  });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') ov.innerHTML = ''; });
+
+  /* ---------- 창 ---------- */
+  function modal(html, map) { ov.innerHTML = `<div class="modal"><div class="card" role="dialog" aria-modal="true">${html}</div></div>`; const close = () => { ov.innerHTML = ''; }; acts(ov, { close, ...map }); ov.firstChild.onclick = (e) => { if (e.target === ov.firstChild) close(); }; return close; }
+  const qr = (t) => { const q = qrcode(0, 'M'); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 6, margin: 0, scalable: true }); };
+  function showQR() { modal(`<div class="center"><div class="qr">${qr(joinUrl(room))}</div><div class="joincode">${esc(room)}</div><p class="joinurl">${esc(joinUrl(room).replace(/^https?:\/\//, '').replace(/index\.html\?room=\d+(&demo=1)?$/, ''))}</p><button class="btn" data-do="close" style="margin-top:16px">닫기</button></div>`); }
+  function arcade() {
+    const draw = () => modal(`<div class="row" style="margin-bottom:6px"><h2 class="grow">🎮 학생에게 열 게임</h2><button class="btn sm" data-do="none">모두 닫기</button><button class="btn sm" data-do="close">닫기</button></div><p class="muted" style="margin-bottom:14px">연 게임만 학생 화면 위쪽 [🎮 열린 게임]에 나와요. 닫으면 하던 게임도 바로 꺼져요.</p>
+      <div class="arc-list">${L.GAMES.map((g) => `<button class="gcard ${isOpen(g.k) ? 'sel' : ''}" data-do="tg" data-k="${g.k}"><div class="t">${esc(g.t)}</div><div class="muted small">${esc(g.d)}</div><b class="small">${isOpen(g.k) ? '🔓 열림' : '🔒 닫힘'}</b></button>`).join('')}</div>`,
+      { async tg(b) { await X.setOpen(b.dataset.k, !isOpen(b.dataset.k)); draw(); }, async none() { await DB.set(P('meta/open'), null); draw(); } });
+    draw();
+  }
+  function attendance() {
+    const ps = Object.entries(pl()).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name), 'ko')), t = today();
+    modal(`<div class="row"><h2 class="grow">출석 (${ps.filter(([, p]) => (p.days || {})[t]).length}/${ps.length}명 오늘 접속)</h2><button class="btn sm green" data-do="csv">CSV 받기</button><button class="btn sm" data-do="close">닫기</button></div>
+      <table class="att" style="margin-top:14px"><tr><th>닉네임</th><th>오늘</th><th>출석 일수</th><th>마지막</th></tr>${ps.map(([, p]) => { const ds = Object.keys(p.days || {}).sort(); return `<tr><td><b>${esc(p.name)}</b></td><td>${(p.days || {})[t] ? '✔' : ''}</td><td>${ds.length}</td><td>${esc(ds[ds.length - 1] || '')}</td></tr>`; }).join('')}</table>`,
+      { csv() { const rows = ps.map(([, p]) => { const ds = Object.keys(p.days || {}).sort(); return [p.name, ds.length, ds.join(' ')].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','); }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff닉네임,출석 일수,날짜\n' + rows.join('\n')], { type: 'text/csv' })); a.download = `출석_${data.meta.name}_${t}.csv`.replace(/[\\/:*?"<>|]/g, ''); a.click(); } });
+  }
+  function settings() {
+    modal(`<h2>설정</h2><h3 style="margin:20px 0 10px">반 이름</h3><div class="row"><input class="input grow" id="nm" style="width:auto" maxlength="20" value="${esc(data.meta.name)}"><button class="btn sm pri" data-do="nm">바꾸기</button></div>
+      <h3 style="margin:24px 0 10px">백업</h3><button class="btn green sm" data-do="bk">이 반 백업 파일 받기</button><p class="muted small" style="margin-top:6px">학생 닉네임과 작품이 들어 있으니 공개된 곳에 올리지 마세요.</p>
+      <h3 style="margin:24px 0 10px">초기화</h3><div class="row"><button class="btn danger sm" data-do="rs">활동 기록 지우기</button><button class="btn danger sm" data-do="rm">이 반 삭제</button></div><div style="margin-top:24px;text-align:right"><button class="btn" data-do="close">닫기</button></div>`, {
+      async nm() { const v = $('#nm').value.trim(); if (v) { await DB.set(P('meta/name'), v); toast('바꿨어요.'); } },
+      async bk() { const d = await DB.get(`rooms/${room}`); if (!d) return toast('백업하지 못했어요.'); const a = document.createElement('a'), t = new Date(); a.href = URL.createObjectURL(new Blob([JSON.stringify({ type: 'ai16-backup', room, at: +t, data: d })], { type: 'application/json' })); a.download = `백업_${data.meta.name}_${room}_${t.getMonth() + 1}월${t.getDate()}일.json`.replace(/[\\/:*?"<>|]/g, ''); a.click(); toast('백업 파일을 받았어요.'); },
+      async rs() { if (!confirm('학생 명단만 남기고 답, 쪽지, 기획서, 게임을 모두 지울까요? 되돌릴 수 없어요.')) return; await DB.update(P(''), Object.fromEntries(['ans', 'memo', 'heart', 'plan', 'rev', 'prm', 'gm', 'fb', 'shown', 'rx', 'best', 'code', 'ver'].map((k) => [k, null]))); ov.innerHTML = ''; toast('지웠어요.'); },
+      async rm() { if (!confirm(`${room}번 반을 통째로 삭제할까요? 되돌릴 수 없어요.`)) return; await DB.remove(`rooms/${room}`); store.set(RK, store.get(RK, []).filter((r) => r.c !== room)); picker('반을 삭제했어요.'); },
+    });
+  }
+
+  /* ---------- 그리기 ---------- */
+  function render() {
+    const s = cur(), l = s ? L.LESSONS[s.li] : null;
+    VP.theme(data.meta.theme, l ? L.PARTS.indexOf(l.part) + 1 : 0); drawTop(); drawNav();
+    const k = s ? s.id : 'start';
+    if (k !== key) {
+      key = k; main.onclick = null; view = null;
+      if (!s) {
+        main.innerHTML = `<div class="g2" style="align-items:center"><div><h1 style="font-size:3rem">학생들은 여기로!</h1><p class="joinurl" style="margin:12px 0">${esc(joinUrl(room).replace(/^https?:\/\//, '').replace(/index\.html.*$/, ''))}</p><div class="joincode">${esc(room)}</div><p class="lead">들어온 학생 ${N()}명</p><div class="ctrl" style="justify-content:flex-start"><button class="btn big pri" data-do="start">1차시 시작 ▶</button></div></div><div class="center"><div class="qr">${qr(joinUrl(room))}</div></div></div><h2 style="margin:30px 0 12px">16차시 한눈에 보기</h2><div class="gal">${L.LESSONS.map((x) => `<button class="gcard" data-do="ls" data-i="${x.n - 1}"><span class="ticket">${x.n}차시 · ${esc(x.part)}</span><div class="t" style="margin-top:6px">${esc(x.title)}</div><div class="muted small">${esc(x.goal)}</div></button>`).join('')}</div>`;
+        acts(main, { start: () => go(L.STEPS[0].id), ls: (b) => go(L.LESSONS[+b.dataset.i].steps[0].id) });
+        view = () => { const e = main.querySelector('.lead'); if (e) e.textContent = `들어온 학생 ${N()}명`; };
+      } else {
+        main.innerHTML = `<div class="row" style="align-items:flex-end"><div class="grow"><h1 data-kick="${l.n}차시 · ${esc(l.part)}">${esc(l.title)}</h1><p class="goal">🎯 ${esc(l.goal)}</p></div></div>
+          <div class="stepbar">${l.steps.map((x) => `<button class="step ${x.id === s.id ? 'on' : ''}" data-do="st" data-id="${x.id}">${L.ICON[x.t] || ''} ${esc(x.lb)}</button>`).join('')}</div><div id="v" class="pop"></div>`;
+        acts(main.querySelector('.stepbar'), { st: (b) => go(b.dataset.id) });
+        view = (STEP.T[s.t] || STEP.T.talk)($('#v'), s, X) || null; scrollTo(0, 0);
+      }
+    }
+    if (view) view(data);
+  }
+
+  const q = new URLSearchParams(location.search).get('room');
+  if (q && /^\d{4}$/.test(q)) open(q); else picker();
+})();
+</script>
+</body>
+</html>
