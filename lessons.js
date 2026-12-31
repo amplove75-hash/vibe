@@ -7,6 +7,7 @@
    arcade 예시 게임 열기 (g: game.html의 게임 키)
    plan  기획서 칸 채우기 (k: 기획서 칸)    review 친구 기획서에 의견 주기   refine 의견 보고 기획서 고치기
    prompt 기획서를 프롬프트로     copy 예시 프롬프트 복사하기 (text)     link 실습 사이트 열기 (url, steps)
+   doc   기획서 PDF 받기 + 발표 자료(PPT 등) 파일·링크 올리기
    code  코드 직접 고쳐 보기 (code, ex: [코드, 뜻], mission)
    video 유튜브 영상 (v: [영상 ID, 제목, 채널], 첫 영상이 기본)
    build 게임 코드 올리기 (slot: try 연습, game 내 게임)   play 친구 게임 해 보고 의견 주기 (slot)
@@ -161,6 +162,7 @@ HTML, CSS, 자바스크립트만 써서 파일 하나로 된 웹 게임을 만�
       { t: 'review', lb: '친구 기획서 보기', title: '친구 기획서 두 개 이상에 의견 주기' },
       { t: 'refine', lb: '기획서 고치기', title: '받은 의견을 보고 내 기획서를 고쳐요' },
       { t: 'check', lb: 'AI가 알아듣게', title: 'AI가 알아듣는 기획서인가요?', items: ['숫자로 썼어요 (30초, 3번, 10점)', '조작키를 정확히 썼어요 (← →, 스페이스, 마우스)', '한 칸에 한 가지만 썼어요'] },
+      { t: 'doc', lb: '기획서 PDF·발표 자료', title: '기획서를 PDF로 받고, 발표 자료로 만들어 올려요' },
     ]),
     L('기획 고치기', '기획서를 프롬프트로', '고친 기획서를 AI가 알아듣는 프롬프트로 바꿔요.', [
       { t: 'talk', lb: '기획서 → 프롬프트', title: '기획서가 그대로 프롬프트가 돼요', pts: ['역할: 너는 친절한 코딩 선생님이야', '목표와 규칙: 기획서 내용', '조건: HTML 파일 하나, 바깥 그림 없이', '답하는 방법: 코드를 전부 한 번에'], big: '🔧' },
@@ -206,7 +208,7 @@ HTML, CSS, 자바스크립트만 써서 파일 하나로 된 웹 게임을 만�
   LESSONS.forEach((l, i) => { l.n = i + 1; l.steps.forEach((s, j) => { s.id = `L${i + 1}_${j}`; s.li = i; s.si = j; }); });
   const STEPS = LESSONS.flatMap((l) => l.steps);
   const PARTS = [...new Set(LESSONS.map((l) => l.part))];
-  const ICON = { talk: '📺', quiz: '❓', vote: '🗳️', memo: '📌', write: '✏️', check: '✅', arcade: '🎮', plan: '📋', review: '💬', refine: '🔧', prompt: '🪄', copy: '📋', link: '🔗', video: '🎬', code: '💻', build: '⬆️', play: '🕹️', show: '🎤', award: '🏆' };
+  const ICON = { talk: '📺', quiz: '❓', vote: '🗳️', memo: '📌', write: '✏️', check: '✅', arcade: '🎮', plan: '📋', review: '💬', refine: '🔧', prompt: '🪄', copy: '📋', link: '🔗', video: '🎬', code: '💻', doc: '📄', build: '⬆️', play: '🕹️', show: '🎤', award: '🏆' };
   const REACT = [['😂', '웃겨요'], ['🔥', '또 하고 싶어요'], ['💡', '아이디어 좋아요']];
   return { GEMINI, GAMES, PLAN, label, prompt, LESSONS, STEPS, PARTS, ICON, REACT, find: (id) => STEPS.find((s) => s.id === id) };
 })();

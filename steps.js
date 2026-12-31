@@ -43,6 +43,16 @@
     acts(r, { reset() { if (ta.value !== s.code && !confirm('처음 코드로 되돌릴까요?')) return; ta.value = s.code; run(); if (onSave) onSave(null); } });
   }
 
+  // 기획서 PDF와 올린 파일 (발표 자료)
+  const planItems = (X, cs) => cs.map((c) => ({ plan: (X.d().plan || {})[c] || {}, prompt: has((X.d().prm || {})[c]), nick: X.nameOf(c), cls: (X.d().meta || {}).name, fb: Object.values((X.d().rev || {})[c] || {}).map((v) => `좋은 점: ${v.good} / 바라는 점: ${v.wish}`) }));
+  const MAXF = 7 * 1024 * 1024, OKF = /\.(pdf|pptx?|key|odp|hwpx?|docx?|png|jpe?g|gif|webp)$/i;
+  const kb = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
+  async function saveFile(X, c) {
+    const m = ((X.d().fm || {})[c]) || {}; if (!m.name) return;
+    const u = await DB.get(X.P(`file/${c}`)); if (!u) return toast('파일을 불러오지 못했어요.');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await (await fetch(u)).blob()); a.download = `${X.nameOf(c)}_${m.name}`.replace(/[\\/:*?"<>|]/g, ''); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
+
   /* ======================= 학생 화면 ======================= */
   const S = {
     talk(r, s) {
@@ -138,6 +148,32 @@
     code(r, s, X) {
       const path = X.P(`ans/${s.id}/${X.cid}`), mine = ((X.d().ans || {})[s.id] || {})[X.cid] || {};
       codePad(r, { ...s, saved: mine.code }, (v) => later(path, () => DB.set(path, v ? { code: v.slice(0, 6000), at: Date.now() } : null), 900));
+    },
+    doc(r, s, X) {
+      const path = X.P(`fm/${X.cid}`);
+      r.innerHTML = `<div class="g3">
+        <div class="card"><span class="ticket">1</span><h2 style="margin:10px 0 6px">내 기획서 PDF 받기</h2><p class="muted" style="margin-bottom:14px">지금까지 쓴 기획서와 프롬프트, 친구 의견이 A4 한 장에 담겨요.</p><button class="btn pri full" data-do="pdf">📄 기획서 PDF 받기</button></div>
+        <div class="card"><span class="ticket">2</span><h2 style="margin:10px 0 6px">발표 자료로 꾸미기</h2><p class="muted">PDF를 보면서 PPT, 미리캔버스, 캔바, 구글 슬라이드 등으로 3~5장을 만들어요.</p><ol class="howto" style="margin-top:10px;font-size:1rem"><li>표지: 게임 이름과 닉네임</li><li>불편한 순간</li><li>게임 방법과 조작</li><li>점수, 끝, 성공·실패</li><li>게임 화면 상상 그림</li></ol></div>
+        <div class="card"><span class="ticket">3</span><h2 style="margin:10px 0 6px">파일 올리기</h2><p class="muted" style="margin-bottom:10px">PPT, PDF, 한글, 그림 파일 (7MB까지)</p><label class="btn green full">⬆️ 파일 고르기<input type="file" id="fu" class="vh" accept=".pdf,.ppt,.pptx,.key,.odp,.hwp,.hwpx,.doc,.docx,.png,.jpg,.jpeg,.gif,.webp"></label>
+          <label class="lbl" style="margin-top:14px">또는 공유 링크 (캔바, 구글 슬라이드)<input class="input" id="fl" maxlength="300" placeholder="https://"></label><p class="small" id="st" style="margin-top:6px"></p><div id="mine" style="margin-top:10px"></div></div></div>
+        <p class="muted small center" style="margin-top:14px">얼굴 사진이나 진짜 이름, 학교 이름은 넣지 않아요.</p>`;
+      const m = () => ((X.d().fm || {})[X.cid]) || {};
+      $('#fl', r).value = m().link || '';
+      $('#fl', r).oninput = (e) => { const v = e.target.value.trim(); if (v && !/^https:\/\/\S+$/.test(v)) return say($('#st', r), 'https:// 로 시작하는 주소를 넣어요.'); saveTo(`${path}/link`, v || null, $('#st', r)); };
+      $('#fu', r).onchange = async (e) => {
+        const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+        if (!OKF.test(f.name)) return toast('PPT, PDF, 한글, 그림 파일만 올릴 수 있어요.'); if (f.size > MAXF) return toast(`파일이 너무 커요 (${kb(f.size)}). 7MB 이하로 줄여 주세요.`);
+        say($('#st', r), '올리는 중… 창을 닫지 마세요.');
+        const u = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(f); }).catch(() => null);
+        const ok = u && await DB.set(X.P(`file/${X.cid}`), u) && await DB.update(path, { name: f.name.slice(-80), size: f.size, at: Date.now() });
+        say($('#st', r), ok ? '✔ 올렸어요! 선생님 화면에 보여요.' : '올리지 못했어요. 인터넷을 확인하고 다시 해 보세요.'); if (ok) toast('파일을 올렸어요!');
+      };
+      acts(r, {
+        pdf: (b) => VP.savePDF(b, `기획서_${X.nameOf(X.cid)}`, () => planItems(X, [X.cid])),
+        get: () => saveFile(X, X.cid),
+        async del() { if (!confirm('올린 파일을 지울까요?')) return; await DB.set(X.P(`file/${X.cid}`), null); await DB.update(path, { name: null, size: null }); },
+      });
+      return () => { const v = m(); $('#mine', r).innerHTML = v.name ? `<div class="vrow"><span class="grow small">📎 <b>${esc(v.name)}</b> (${kb(v.size || 0)})</span><button class="btn sm" data-do="get">받기</button><button class="btn sm danger" data-do="del">지우기</button></div>` : ''; };
     },
     link(r, s) {
       r.innerHTML = `<div class="card"><ol class="howto">${s.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><p class="muted" style="margin:12px 0">${esc(s.tip || '')}</p><a class="btn pri big" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(s.btn || '사이트 열기')}</a></div>`;
@@ -280,6 +316,17 @@
       const box = document.createElement('div'); r.innerHTML = '<p class="muted" id="cc" style="margin-bottom:10px"></p>'; r.append(box); codePad(box, s);
       return (d) => { const a = Object.values((d.ans || {})[s.id] || {}); $('#cc', r).textContent = `시범을 보이며 함께 고쳐 봐요 · 코드를 고쳐 본 학생 ${a.length}/${X.n()}명`; };
     },
+    doc(r, s, X) {
+      r.innerHTML = '<div class="g3" id="ts"></div><div class="row" style="margin:16px 0"><button class="btn pri" data-do="all">📄 반 전체 기획서 PDF 한 번에 받기</button><span class="muted small">한 사람당 A4 한 장</span></div><div class="card"><table class="att" id="tl"></table></div>';
+      acts(r, {
+        all: (b) => VP.savePDF(b, `기획서_${(X.d().meta || {}).name}_전체`, () => planItems(X, Object.keys(X.pl()).filter((c) => filled((X.d().plan || {})[c]) > 0))),
+        pdf: (b) => VP.savePDF(b, `기획서_${X.nameOf(b.dataset.id)}`, () => planItems(X, [b.dataset.id])),
+        get: (b) => saveFile(X, b.dataset.id),
+      });
+      return (d) => { const ps = Object.keys(X.pl()).sort((a, b) => X.nameOf(a).localeCompare(X.nameOf(b), 'ko')), fm = d.fm || {};
+        $('#ts', r).innerHTML = tile(`${ps.filter((c) => filled((d.plan || {})[c]) === L.PLAN.length).length}/${ps.length}`, '기획서 다 쓴 학생') + tile(ps.filter((c) => (fm[c] || {}).name).length, '파일 올린 학생') + tile(ps.filter((c) => (fm[c] || {}).link).length, '링크 낸 학생');
+        $('#tl', r).innerHTML = `<tr><th>닉네임</th><th>기획서</th><th>올린 파일</th><th>링크</th></tr>` + ps.map((c) => { const f = fm[c] || {}, n = filled((d.plan || {})[c]); return `<tr><td><b>${esc(X.nameOf(c))}</b></td><td>${n}/${L.PLAN.length}칸 ${n ? `<button class="btn sm" data-do="pdf" data-id="${esc(c)}">PDF</button>` : ''}</td><td>${f.name ? `<button class="btn sm" data-do="get" data-id="${esc(c)}">📎 ${esc(f.name)} (${kb(f.size || 0)})</button>` : '<span class="muted">-</span>'}</td><td>${f.link && /^https:\/\//.test(f.link) ? `<a href="${esc(f.link)}" target="_blank" rel="noopener noreferrer">열기</a>` : '<span class="muted">-</span>'}</td></tr>`; }).join(''); };
+    },
     link(r, s) { r.innerHTML = `<div class="card"><ol class="howto big-list">${s.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><p class="lead" style="margin-top:14px">${esc(s.tip || '')}</p><p style="margin-top:14px"><a class="btn big" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(s.btn || '사이트 열기')} (시범 보이기)</a></p></div>`; },
     copy(r, s) { r.innerHTML = `<div class="card"><h2 class="big" style="margin-bottom:12px">${esc(s.title || '')}</h2><div class="prompt big-text">${esc(s.text)}</div><p class="lead">${esc(s.tip || '')}</p></div>`; },
     build(r, s, X) {
@@ -335,5 +382,5 @@
       $('#pc', r).textContent = `${keys.map((k) => L.label[k]).join(', ')} · 다 채운 학생 ${ps.filter((c) => filled(P[c], keys) === keys.length).length}/${ps.length}명`;
       $('#pl', r).innerHTML = ps.sort((a, b) => filled(P[a], keys) - filled(P[b], keys)).map((c) => { const p = P[c] || {}, n = filled(p, keys); return `<button class="gcard ${n === keys.length ? 'sel' : ''}" data-do="see" data-id="${esc(c)}"><div class="t">${esc(p.name || p.problem || '아직 빈칸')}</div><div class="muted">${esc(X.nameOf(c))}</div><b class="small">${n}/${keys.length}칸${all ? ` · 받은 의견 ${Object.keys((d.rev || {})[c] || {}).length}` : ''}</b></button>`; }).join('') || '<p class="muted">학생을 기다리는 중…</p>'; };
   }
-  window.STEP = { S, T, openArcade, gameOf, filled };
+  window.STEP = { S, T, openArcade, gameOf, filled, planItems };
 })();

@@ -40,11 +40,12 @@
 <div id="overlay"></div><div id="toast" role="status"></div>
 <script src="lib/qrcode.js"></script>
 <script src="config.js?v=1"></script>
-<script src="common.js?v=1"></script>
+<script src="common.js?v=2"></script>
 <script src="frame.js?v=1"></script>
 <script src="ui.js?v=2"></script>
-<script src="lessons.js?v=7"></script>
-<script src="steps.js?v=7"></script>
+<script src="lessons.js?v=8"></script>
+<script src="pdf.js?v=1"></script>
+<script src="steps.js?v=8"></script>
 <script>
 (async function () {
   const { DB, esc, $, toast, acts, watch, joinUrl } = VP, L = L16, main = $('#main'), top = $('#top'), lnav = $('#lnav'), bot = $('#bot'), ov = $('#overlay'), APP = 'ai16';
@@ -52,7 +53,7 @@
   if (mode === 'demo') { $('#demo').hidden = false; $('#demo').textContent = DB.error ? '체험 모드 (연결 실패: ' + DB.error + ')' : '체험 모드예요: 이 컴퓨터의 다른 탭에서만 학생 화면과 연결돼요'; }
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* */ } } };
   const RK = mode === 'demo' ? 'ai16_t_demo' : 'ai16_t_rooms';
-  const KEYS = ['meta', 'phase', 'players', 'ans', 'memo', 'heart', 'plan', 'rev', 'prm', 'gm', 'fb', 'shown', 'rx', 'best'];
+  const KEYS = ['meta', 'phase', 'players', 'ans', 'memo', 'heart', 'plan', 'rev', 'prm', 'gm', 'fb', 'shown', 'rx', 'best', 'fm'];
   let room = '', data = null, unsub = null, key = '', view = null;
   const P = (p) => `rooms/${room}/${p}`, pl = () => data.players || {}, N = () => Object.keys(pl()).length, nameOf = (c) => (pl()[c] || {}).name || '?';
   const ph = () => data.phase || {}, cur = () => L.find(ph().s);
@@ -148,7 +149,7 @@
       <h3 style="margin:24px 0 10px">초기화</h3><div class="row"><button class="btn danger sm" data-do="rs">활동 기록 지우기</button><button class="btn danger sm" data-do="rm">이 반 삭제</button></div><div style="margin-top:24px;text-align:right"><button class="btn" data-do="close">닫기</button></div>`, {
       async nm() { const v = $('#nm').value.trim(); if (v) { await DB.set(P('meta/name'), v); toast('바꿨어요.'); } },
       async bk() { const d = await DB.get(`rooms/${room}`); if (!d) return toast('백업하지 못했어요.'); const a = document.createElement('a'), t = new Date(); a.href = URL.createObjectURL(new Blob([JSON.stringify({ type: 'ai16-backup', room, at: +t, data: d })], { type: 'application/json' })); a.download = `백업_${data.meta.name}_${room}_${t.getMonth() + 1}월${t.getDate()}일.json`.replace(/[\\/:*?"<>|]/g, ''); a.click(); toast('백업 파일을 받았어요.'); },
-      async rs() { if (!confirm('학생 명단만 남기고 답, 쪽지, 기획서, 게임을 모두 지울까요? 되돌릴 수 없어요.')) return; await DB.update(P(''), Object.fromEntries(['ans', 'memo', 'heart', 'plan', 'rev', 'prm', 'gm', 'fb', 'shown', 'rx', 'best', 'code', 'ver'].map((k) => [k, null]))); ov.innerHTML = ''; toast('지웠어요.'); },
+      async rs() { if (!confirm('학생 명단만 남기고 답, 쪽지, 기획서, 게임을 모두 지울까요? 되돌릴 수 없어요.')) return; await DB.update(P(''), Object.fromEntries(['ans', 'memo', 'heart', 'plan', 'rev', 'prm', 'gm', 'fb', 'shown', 'rx', 'best', 'code', 'ver', 'fm', 'file'].map((k) => [k, null]))); ov.innerHTML = ''; toast('지웠어요.'); },
       async rm() { if (!confirm(`${room}번 반을 통째로 삭제할까요? 되돌릴 수 없어요.`)) return; await DB.remove(`rooms/${room}`); store.set(RK, store.get(RK, []).filter((r) => r.c !== room)); picker('반을 삭제했어요.'); },
     });
   }

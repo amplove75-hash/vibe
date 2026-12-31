@@ -46,7 +46,7 @@
     async update(path, obj) {
       if (this.mode === 'firebase') return fb.m.update(fb.m.ref(fb.db, path), obj).then(() => true, (e) => { showDbError(e); return false; });
       for (const k of Object.keys(obj)) setAt(demoTree, path + '/' + k, clone(obj[k]));
-      demoSave();
+      demoSave(); return true;
     },
     async push(path, val) {
       if (this.mode === 'firebase') {

@@ -22,11 +22,12 @@
 <div id="lock" class="lockov" hidden><div><div class="eyes">👀</div><h1>선생님 화면을 봐요</h1><p class="lead" style="color:#fff">잠깐 손을 멈추고 앞을 봐 주세요.</p></div></div>
 <div id="toast" role="status"></div>
 <script src="config.js?v=1"></script>
-<script src="common.js?v=1"></script>
+<script src="common.js?v=2"></script>
 <script src="frame.js?v=1"></script>
 <script src="ui.js?v=2"></script>
-<script src="lessons.js?v=7"></script>
-<script src="steps.js?v=7"></script>
+<script src="lessons.js?v=8"></script>
+<script src="pdf.js?v=1"></script>
+<script src="steps.js?v=8"></script>
 <script>
 (async function () {
   const { DB, esc, $, toast, copy, acts, watch } = VP, L = L16, app = $('#app'), top = $('#top'), APP = 'ai16';
@@ -35,7 +36,7 @@
   let cid = VP.clientId(), room = '', data = null, unsub = null, key = '', view = null;
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* */ } } };
   const P = (p) => `rooms/${room}/${p}`, me = () => ((data.players || {})[cid] || {}).name, nameOf = (c) => ((data.players || {})[c] || {}).name || '친구';
-  const KEYS = ['meta', 'phase', 'players', 'ans', 'memo', 'heart', 'plan', 'rev', 'prm', 'gm', 'fb', 'shown', 'rx', 'best'];
+  const KEYS = ['meta', 'phase', 'players', 'ans', 'memo', 'heart', 'plan', 'rev', 'prm', 'gm', 'fb', 'shown', 'rx', 'best', 'fm'];
   const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
   const isOpen = (k) => !!(((data || {}).meta || {}).open || {})[k];
   const X = { d: () => data, get cid() { return cid; }, P, nameOf, isOpen };
@@ -87,8 +88,9 @@
   function drawTop() {
     const open = L.GAMES.filter((g) => isOpen(g.k)), k = me() + '|' + open.map((g) => g.k).join();
     if (top.dataset.k === k) return; top.dataset.k = k; top.hidden = false;
-    top.innerHTML = `<div class="logo">AI <b>게임 공방</b></div><span class="grow"></span><span class="ticket">${esc(me())}</span>${open.length ? `<button class="btn sm green" id="arc">🎮 열린 게임 ${open.length}</button>` : ''}<button class="btn sm" id="out">나가기</button>`;
+    top.innerHTML = `<div class="logo">AI <b>게임 공방</b></div><span class="grow"></span><span class="ticket">${esc(me())}</span><button class="btn sm" id="pdfb" title="지금까지 쓴 기획서를 PDF로 받아요">📄 내 기획서</button>${open.length ? `<button class="btn sm green" id="arc">🎮 열린 게임 ${open.length}</button>` : ''}<button class="btn sm" id="out">나가기</button>`;
     if ($('#arc')) $('#arc').onclick = arcade;
+    $('#pdfb').onclick = (e) => { if (!STEP.filled((data.plan || {})[cid])) return toast('아직 기획서를 쓰지 않았어요. 7차시부터 써요.'); VP.savePDF(e.currentTarget, `기획서_${me()}`, () => STEP.planItems(X, [cid])); };
     $('#out').onclick = () => { if (!confirm('이 자리를 다른 친구가 쓰나요?\n나가도 내 기록은 남아 있고, 같은 닉네임으로 다시 들어올 수 있어요.')) return; cid = 'c' + VP.newKey(); VP.setClientId(cid); room = ''; ls.set('ai16_room', ''); history.replaceState(null, '', base()); join(); };
   }
   function arcade() {
