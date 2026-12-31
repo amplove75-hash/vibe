@@ -16,7 +16,7 @@
   // 예시 게임 창 (선생님이 연 게임만)
   function openArcade(k, isOpen) {
     const g = gameOf(k), ov = document.createElement('div'); ov.className = 'stage';
-    ov.innerHTML = `<div class="stbar"><b class="grow">🎮 ${esc(g.t)}</b><button class="btn sm" data-do="x">닫기 ✕</button></div><div class="stbody"><div class="frame"><iframe title="${esc(g.t)}" src="${gameUrl(k)}"></iframe></div></div>`;
+    ov.innerHTML = `<div class="stbar"><b class="grow">🎮 ${esc(g.t)}</b><button class="btn sm" data-do="x">닫기 ✕</button></div><div class="stbody"><div class="frame arc"><iframe title="${esc(g.t)}" src="${gameUrl(k)}"></iframe></div></div>`;
     document.body.append(ov); const close = () => { ov.remove(); clearInterval(t); removeEventListener('keydown', key); };
     const key = (e) => { if (e.key === 'Escape') close(); }; addEventListener('keydown', key);
     const t = setInterval(() => { if (isOpen && !isOpen(k)) { close(); toast('선생님이 게임을 닫았어요.'); } }, 800);
