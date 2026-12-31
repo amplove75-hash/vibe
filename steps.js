@@ -105,7 +105,7 @@
       acts(r, { go(b) { openArcade(b.dataset.k, X.isOpen); } });
       return () => { $('#ga', r).innerHTML = s.g.map((k) => { const g = gameOf(k), on = X.isOpen(k); return on ? `<button class="gcard" data-do="go" data-k="${k}"><div class="t">${esc(g.t)}</div><div class="muted">${esc(g.d)}</div><b class="small">▶ 눌러서 하기</b></button>` : `<div class="gcard off"><div class="t">${esc(g.t)}</div><div class="muted">🔒 선생님이 열면 할 수 있어요</div></div>`; }).join(''); };
     },
-    plan(r, s, X) { return planForm(r, s.k, X, s.tip); },
+    plan(r, s, X) { return planForm(r, s.k, X, s.tip, s.pick); },
     refine(r, s, X) {
       const box = document.createElement('div'); r.innerHTML = '<div class="psheet"><div id="pf"></div><div class="card"><h2>친구들이 준 의견</h2><div id="rv" style="margin-top:10px"></div></div></div>'; r.querySelector('#pf').append(box);
       planForm(box, null, X, '빨간 칸부터 채우고, 의견을 보고 고쳐요.');
@@ -240,14 +240,20 @@
   };
   const SCRIPT = 'L15_4'; // 발표 세 문장
   // 기획서 칸 채우기 (ks가 없으면 전체)
-  function planForm(r, ks, X, tip) {
+  function planForm(r, ks, X, tip, pick) { // pick: 불편함 3개를 적은 단계 id (그중에서 고르기)
     const path = (k) => X.P(`plan/${X.cid}/${k}`), keys = ks || L.PLAN.map((x) => x[0]), p = { ...((X.d().plan || {})[X.cid] || {}) };
     const others = ks ? L.PLAN.map((x) => x[0]).filter((k) => !ks.includes(k) && has(p[k])) : [];
-    r.innerHTML = `<div class="card">${tip ? `<p class="muted" style="margin-bottom:10px">${esc(tip)}</p>` : ''}${keys.map((k) => { const [, l, h] = L.PLAN.find((x) => x[0] === k); return `<div class="prow" data-row="${k}"><label for="pf_${k}">${l}</label><div><textarea class="input" id="pf_${k}" data-k="${k}" rows="1" maxlength="80" placeholder="${esc(h)}"></textarea></div></div>`; }).join('')}<p class="small" style="margin-top:10px"><b id="pn"></b> <span class="muted" id="st">쓰는 대로 저장돼요.</span></p></div>${others.length ? `<details class="card" style="margin-top:14px"><summary><b>지난 시간에 쓴 칸 보기</b></summary>${planHTML(p, others)}</details>` : ''}`;
+    const ch = pick ? ['u1', 'u2', 'u3'].map((k) => has((((X.d().ans || {})[pick] || {})[X.cid] || {})[k])).filter(Boolean) : [];
+    const mine = others.length ? `<div class="card mine"><div class="row" style="margin-bottom:6px"><h2 class="grow">📋 지금까지 쓴 내 게임 기획</h2><span class="small muted">오늘은 아래 칸을 채워요</span></div>${planHTML(p, others)}</div>` : '';
+    const choose = pick ? `<div class="card" style="margin-bottom:16px"><h2 style="margin-bottom:6px">✏️ 내가 적은 불편함 중에서 골라요</h2>${ch.length ? `<p class="muted" style="margin-bottom:10px">하나를 누르면 아래 [불편한 순간]에 들어가요. 고른 다음 고쳐 써도 돼요.</p><div class="opts">${ch.map((v) => `<button class="opt" data-do="pickp">${esc(v)}</button>`).join('')}</div>` : '<p class="muted">앞 단계에서 적은 불편함이 없어요. 아래 칸에 바로 써요.</p>'}</div>` : '';
+    r.innerHTML = `${mine}${choose}<div class="card">${tip ? `<p class="muted" style="margin-bottom:10px">${esc(tip)}</p>` : ''}${keys.map((k) => { const [, l, h] = L.PLAN.find((x) => x[0] === k); return `<div class="prow" data-row="${k}"><label for="pf_${k}">${l}</label><div><textarea class="input" id="pf_${k}" data-k="${k}" rows="1" maxlength="80" placeholder="${esc(h)}"></textarea></div></div>`; }).join('')}<p class="small" style="margin-top:10px"><b id="pn"></b> <span class="muted" id="st">쓰는 대로 저장돼요.</span></p></div>`;
     const size = (t) => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 4 + 'px'; };
     const mark = () => { r.querySelectorAll('[data-row]').forEach((w) => w.classList.toggle('need', !has(p[w.dataset.row]))); $('#pn', r).textContent = `${filled(p, keys)}/${keys.length}칸`; };
     r.querySelectorAll('[data-k]').forEach((t) => { t.value = p[t.dataset.k] || ''; t.oninput = () => { t.value = t.value.replace(/\s*\n\s*/g, ' '); p[t.dataset.k] = t.value.slice(0, 80); mark(); size(t); saveTo(path(t.dataset.k), p[t.dataset.k] || null, $('#st', r)); }; t.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) e.preventDefault(); }; requestAnimationFrame(() => size(t)); });
-    mark();
+    const sel = () => r.querySelectorAll('[data-do=pickp]').forEach((b) => b.setAttribute('aria-pressed', b.textContent === has(p.problem)));
+    acts(r, { pickp(b) { const e = $('#pf_problem', r); if (!e) return; e.value = b.textContent; e.oninput(); sel(); toast('불편한 순간에 넣었어요!'); } });
+    const pe = $('#pf_problem', r); if (pe) pe.addEventListener('input', sel);
+    sel(); mark();
   }
 
   /* ======================= 강사 화면 ======================= */

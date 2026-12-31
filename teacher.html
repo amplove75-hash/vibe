@@ -7,7 +7,7 @@
 <title>AI 게임 공방 · 강사</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="style.css?v=1">
-<link rel="stylesheet" href="app.css?v=6">
+<link rel="stylesheet" href="app.css?v=7">
 <link rel="stylesheet" href="skin.css?v=2">
 <style>
   body { font-size: 18px; }
@@ -24,9 +24,9 @@
   .goal { color: var(--sub); font-weight: 700; margin-top: 4px; }
   .btn.lockon { background: var(--accent); color: #fff; }
   /* 설명·영상 화면은 TV 화면의 90%를 채워요 */
-  #v > .tslide.talk { min-height: calc(100vh - 150px); display: flex; flex-direction: column; justify-content: center; padding: 4vh 5vw; }
-  #v > .tslide.talk .big-emoji { font-size: 11vh; } #v > .tslide.talk h2 { font-size: clamp(2rem, 6.5vh, 4.6rem); margin: 2vh 0 3.5vh; }
-  #v > .tslide.talk ul { gap: 2.8vh; } #v > .tslide.talk li { font-size: clamp(1.4rem, 4.4vh, 3.2rem); }
+  #v > .tslide.talk { min-height: 0; padding: 3.5vh 4vw; }
+  #v > .tslide.talk .big-emoji { font-size: clamp(3.4rem, 7vw, 6.5rem); } #v > .tslide.talk h2 { font-size: clamp(1.9rem, 3.6vw, 3.4rem); margin: 0 0 2.2vh; }
+  #v > .tslide.talk ul { gap: 1.6vh; } #v > .tslide.talk li { font-size: clamp(1.3rem, 2.3vw, 2.2rem); }
   #v .vid { width: min(100%, calc(64vh * 16 / 9)); }
 </style>
 <script>try { const s = localStorage.getItem('ai16_skin'); if (s === 'light' || s === 'dark') document.documentElement.dataset.theme = s; } catch (e) { /* */ }</script>
@@ -43,9 +43,9 @@
 <script src="common.js?v=2"></script>
 <script src="frame.js?v=1"></script>
 <script src="ui.js?v=2"></script>
-<script src="lessons.js?v=8"></script>
+<script src="lessons.js?v=9"></script>
 <script src="pdf.js?v=1"></script>
-<script src="steps.js?v=8"></script>
+<script src="steps.js?v=9"></script>
 <script>
 (async function () {
   const { DB, esc, $, toast, acts, watch, joinUrl } = VP, L = L16, main = $('#main'), top = $('#top'), lnav = $('#lnav'), bot = $('#bot'), ov = $('#overlay'), APP = 'ai16';
