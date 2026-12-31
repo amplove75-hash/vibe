@@ -43,13 +43,14 @@
     return () => offs.forEach((f) => f());
   }
   function online(cb) { if (DB.mode === 'firebase') DB.on('.info/connected', (v) => cb(!!v)); else cb(true); }
-  // 디자인 바꾸기: '' 기본, 'ppt' 수업 슬라이드. 선생님이 고르면 방의 meta/theme에 저장돼 반 전체에 적용
+  // 디자인 바꾸기: '' 기본, 'light' 밝음, 'dark' 어둠. 강사가 고르면 방의 meta/theme에 저장돼 반 전체에 적용
+  const SKINS = [['', '🎨 기본'], ['light', '☀️ 밝음'], ['dark', '🌙 어둠']];
   function theme(v, d) { // d: 색 번호 (1~6)
-    const r = document.documentElement; v = v === 'ppt' ? 'ppt' : '';
+    const r = document.documentElement; v = v === 'light' || v === 'dark' ? v : '';
     if (v) r.dataset.theme = v; else delete r.dataset.theme; if (d) r.dataset.day = d; else delete r.dataset.day;
-    try { localStorage.setItem('vibe_theme', v); } catch (e) { /* */ }
+    try { localStorage.setItem('ai16_skin', v); } catch (e) { /* */ }
   }
-  const isPpt = () => document.documentElement.dataset.theme === 'ppt';
+  const skin = () => document.documentElement.dataset.theme || '';
   const safeUrl = (u) => /^https:\/\/[^\s"'<>]+$/i.test(u || '') ? u : '';
-  Object.assign(VP, { $, toast, copy, download, play, acts, watch, online, safeUrl, theme, isPpt });
+  Object.assign(VP, { $, toast, copy, download, play, acts, watch, online, safeUrl, theme, skin, SKINS });
 })();

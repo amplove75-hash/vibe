@@ -1,0 +1,128 @@
+/* AI 게임 공방 디자인: 기본(파스텔 팝) · 밝음 · 어둠
+   html에 data-theme="light" 또는 "dark"가 붙으면 그 색으로 바뀌어요. 학생과 강사 화면이 같은 색을 써요. */
+:root {
+  --bg: #f3f0ff; --bg2: #faf9ff; --card: #ffffff; --card2: #eeeaff; --edge: #e3defa;
+  --line: #1f1c3d; --text: #1f1c3d; --sub: #6d6a92;
+  --pri: #6d4bff; --pri2: #ff5fa8; --grad: linear-gradient(120deg, #6d4bff 0%, #a35bff 45%, #ff5fa8 100%);
+  --accent: #ff5fa8; --yellow: #ffd23f; --green: #14b886; --blue: #6d4bff; --bad: #e5484d; --good: #0e9f6e;
+  --mint: #dcfaef; --rose: #ffe4ef; --sky: #e2edff;
+  --shadow: 0 10px 30px rgba(80, 56, 200, .10); --shadow2: 0 2px 8px rgba(80, 56, 200, .10);
+  --glass: rgba(255, 255, 255, .78); --blob1: rgba(109, 75, 255, .16); --blob2: rgba(255, 95, 168, .14); --blob3: rgba(20, 184, 134, .10);
+  color-scheme: light;
+}
+html[data-theme=light] {
+  --bg: #f6f7f9; --bg2: #ffffff; --card: #ffffff; --card2: #f1f3f6; --edge: #e4e7ec;
+  --line: #111827; --text: #111827; --sub: #667085;
+  --pri: #2e6bff; --pri2: #00b7d4; --grad: linear-gradient(120deg, #2e6bff 0%, #00b7d4 100%);
+  --accent: #ff6a3d; --yellow: #ffcf3a; --green: #12a974; --blue: #2e6bff; --bad: #d92d20; --good: #067647;
+  --mint: #e3f8ef; --rose: #fdeceb; --sky: #e8f0ff;
+  --shadow: 0 6px 20px rgba(16, 24, 40, .06); --shadow2: 0 1px 3px rgba(16, 24, 40, .08);
+  --glass: rgba(255, 255, 255, .85); --blob1: transparent; --blob2: transparent; --blob3: transparent;
+}
+html[data-theme=dark] {
+  --bg: #0d0e1a; --bg2: #14152a; --card: #181a30; --card2: #23264a; --edge: #2d3058;
+  --line: #f0eeff; --text: #f0eeff; --sub: #a5a3c8;
+  --pri: #8f7bff; --pri2: #ff6bb5; --grad: linear-gradient(120deg, #7b61ff 0%, #b06bff 45%, #ff6bb5 100%);
+  --accent: #ff6bb5; --yellow: #ffd84d; --green: #3ee0a8; --blue: #8f7bff; --bad: #ff6b6b; --good: #3ee0a8;
+  --mint: #123a31; --rose: #3f1a2e; --sky: #1c2550;
+  --shadow: 0 12px 34px rgba(0, 0, 0, .45); --shadow2: 0 2px 10px rgba(0, 0, 0, .35);
+  --glass: rgba(20, 21, 42, .82); --blob1: rgba(123, 97, 255, .22); --blob2: rgba(255, 107, 181, .14); --blob3: rgba(62, 224, 168, .08);
+  color-scheme: dark;
+}
+
+/* 바탕과 글자 */
+body {
+  background: radial-gradient(900px 600px at 8% -10%, var(--blob1), transparent 60%), radial-gradient(700px 500px at 100% 0%, var(--blob2), transparent 60%),
+    radial-gradient(800px 600px at 50% 110%, var(--blob3), transparent 60%), var(--bg);
+  background-attachment: fixed; color: var(--text); font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; letter-spacing: -.01em;
+}
+h1, h2, h3, .disp, .logo, .codebox, .joincode, .roomcode, .enter .name, .gcard .t { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; font-weight: 900; letter-spacing: -.035em; }
+h1 { font-size: clamp(1.9rem, 3.4vw, 2.6rem); } h2 { font-weight: 800; }
+.muted { color: var(--sub); } .lead { color: var(--sub); font-weight: 600; }
+:focus-visible { outline: 3px solid var(--pri); outline-offset: 2px; }
+::selection { background: color-mix(in srgb, var(--pri) 30%, transparent); }
+a { color: var(--pri); }
+h1[data-kick]::before { content: attr(data-kick); display: table; margin-bottom: 10px; padding: 4px 12px; border-radius: 999px; background: var(--grad); color: #fff; font-size: .85rem; font-weight: 800; letter-spacing: 0; }
+.grad-text, .logo b, .enter .name b, .joincode, .tile .disp { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.logo { font-size: 1.25rem; }
+
+/* 맨 위 띠 */
+.track { height: 5px; border: 0; background: var(--grad); }
+.demo-banner { background: var(--grad); color: #fff; border: 0; }
+
+/* 버튼 */
+.btn { border: 1.5px solid var(--edge); border-radius: 14px; background: var(--card); color: var(--text); box-shadow: var(--shadow2); font-weight: 800; transition: transform .12s, box-shadow .12s, border-color .12s, background .12s; }
+.btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--pri) 40%, var(--edge)); }
+.btn:active { transform: translateY(0); box-shadow: none; }
+.btn.sm { border-width: 1.5px; border-radius: 12px; box-shadow: none; }
+.btn.pri, .btn.on { background: var(--grad); color: #fff; border-color: transparent; box-shadow: 0 8px 20px color-mix(in srgb, var(--pri) 32%, transparent); }
+.btn.green { background: var(--green); color: #06291e; border-color: transparent; } html:not([data-theme=dark]) .btn.green { color: #fff; }
+.btn.red { background: var(--accent); color: #fff; border-color: transparent; }
+.btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); box-shadow: none; }
+.btn.lockon { background: var(--bad) !important; color: #fff !important; border-color: transparent !important; }
+
+/* 카드와 입력 */
+.card { background: var(--card); border: 1px solid var(--edge); border-radius: 22px; box-shadow: var(--shadow); }
+.input, select.input, textarea.input { background: var(--bg2); color: var(--text); border: 1.5px solid var(--edge); border-radius: 14px; box-shadow: none; }
+.input:focus { outline: 0; border-color: var(--pri); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pri) 18%, transparent); }
+.input::placeholder { color: color-mix(in srgb, var(--sub) 70%, transparent); }
+.input.code { font-family: ui-monospace, 'D2Coding', Consolas, monospace; font-size: .88rem; }
+.ticket { background: var(--card2); color: var(--pri); border: 0; border-radius: 999px; font-weight: 800; }
+.sticker { background: var(--grad); color: #fff; border: 0; border-radius: 999px; box-shadow: none; transform: none; font-weight: 800; }
+.chip { background: var(--card); border: 1.5px solid var(--edge); border-radius: 999px; color: var(--text); font-weight: 700; } .chip.done { background: var(--mint); } .chip.sel { background: var(--grad); color: #fff; border-color: transparent; }
+.mission { background: color-mix(in srgb, var(--pri) 9%, var(--card)); border: 0; border-left: 5px solid var(--pri); border-radius: 14px; color: var(--text); }
+.mission.good { background: var(--mint); border-left-color: var(--green); }
+.prompt { background: var(--card2); color: var(--text); border: 1.5px dashed color-mix(in srgb, var(--pri) 55%, transparent); border-radius: 16px; font-family: ui-monospace, 'D2Coding', Consolas, monospace; font-size: .95rem; }
+.cm { border-color: var(--edge); }
+
+/* 고르기, 투표 */
+.opt { background: var(--card); color: var(--text); border: 1.5px solid var(--edge); border-radius: 16px; box-shadow: none; font-weight: 700; transition: transform .1s, border-color .1s; }
+.opt:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--pri) 50%, var(--edge)); }
+.opt[aria-pressed=true] { background: color-mix(in srgb, var(--pri) 14%, var(--card)); border-color: var(--pri); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pri) 16%, transparent); }
+.opt.right { background: var(--mint) !important; border-color: var(--green) !important; } .opt.wrong { background: var(--rose) !important; border-color: var(--bad) !important; }
+.bar-track { background: var(--card2); border: 0; border-radius: 999px; } .bar-fill { background: var(--grad); border-radius: 999px; }
+
+/* 쪽지 */
+.memo { background: var(--card); color: var(--text); border: 1px solid var(--edge); border-top: 5px solid var(--pri); border-radius: 16px; box-shadow: var(--shadow2); transform: none !important; }
+.memo:nth-child(3n+2) { border-top-color: var(--pri2); background: var(--card); } .memo:nth-child(3n) { border-top-color: var(--green); } .memo:nth-child(odd) { transform: none; }
+.heart { background: var(--card2); border: 0; border-radius: 999px; color: var(--text); } .heart[aria-pressed=true] { background: var(--rose); }
+.x { color: var(--sub); }
+
+/* 게임 카드, 목록 */
+.gcard { background: var(--card); color: var(--text); border: 1px solid var(--edge); border-radius: 20px; box-shadow: var(--shadow2); overflow: hidden; }
+.gcard::before { height: 5px; border: 0; background: var(--grad) !important; }
+.gcard:nth-child(3n+2)::before { background: linear-gradient(120deg, var(--pri2), var(--yellow)) !important; } .gcard:nth-child(3n)::before { background: linear-gradient(120deg, var(--green), var(--pri)) !important; }
+button.gcard:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.gcard.sel { outline: 3px solid var(--pri); outline-offset: 2px; } .gcard.off { opacity: .55; }
+.tile .disp { font-size: 3rem; }
+.frame, canvas, .qr { border: 1px solid var(--edge); border-radius: 18px; }
+.prow, .chk, .vrow, .att th, .att td, .rank { border-color: var(--edge) !important; border-top-style: solid; }
+.prow .input { background: transparent; border-color: transparent; } .prow .input:hover { border-color: var(--edge); } .prow .input:focus { background: var(--bg2); border-color: var(--pri); }
+.prow.need .input { background: var(--rose); border-color: color-mix(in srgb, var(--bad) 50%, transparent); }
+.switch input, .chk input { accent-color: var(--pri); }
+.sline { background: var(--card); border: 1px solid var(--edge); border-radius: 16px; } .sline .ticket { background: var(--grad); color: #fff; }
+
+/* 설명 슬라이드, 영상 */
+.tslide { background: var(--card); color: var(--text); border: 1px solid var(--edge); border-radius: 26px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.tslide.talk::after { content: ''; position: absolute; right: -120px; top: -120px; width: 360px; height: 360px; border-radius: 50%; background: var(--grad); opacity: .12; pointer-events: none; }
+.tslide.talk h2 { color: var(--text); } .tslide.talk li::marker { color: var(--pri); }
+.vid { border-radius: 18px; }
+
+/* 창, 알림 */
+.modal { background: color-mix(in srgb, #0b0a1f 55%, transparent); backdrop-filter: blur(6px); }
+.modal > .card { border-radius: 24px; }
+#toast { background: var(--text); color: var(--bg); border-radius: 999px; border: 0; }
+.stage { background: var(--bg); }
+.lockov { background: var(--grad); }
+.look .eyes { filter: drop-shadow(0 8px 16px color-mix(in srgb, var(--pri) 30%, transparent)); }
+
+/* 강사 화면 */
+.sticky .top, .top.glass { background: var(--glass); backdrop-filter: blur(12px); border-bottom: 1px solid var(--edge); }
+.roomcode { background: var(--grad) !important; color: #fff !important; border: 0 !important; box-shadow: 0 6px 16px color-mix(in srgb, var(--pri) 35%, transparent) !important; }
+.grp { background: var(--text) !important; color: var(--bg) !important; }
+.lbtn, .step { background: var(--card); color: var(--text); border: 1.5px solid var(--edge) !important; border-radius: 999px !important; transition: transform .1s; }
+.lbtn:hover, .step:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--pri) 45%, var(--edge)) !important; }
+.lbtn.on, .step.on { background: var(--grad); color: #fff; border-color: transparent !important; }
+.botnav { background: var(--glass); backdrop-filter: blur(12px); border-top: 1px solid var(--edge); }
+.joincode { letter-spacing: .06em; }
+.codebox { letter-spacing: .3em; }

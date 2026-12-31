@@ -6,22 +6,21 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🌱%3C/text%3E%3C/svg%3E">
 <title>AI 게임 공방 · 강사</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="lib/blackhansans.css">
 <link rel="stylesheet" href="style.css?v=1">
-<link rel="stylesheet" href="theme.css?v=1">
-<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="app.css?v=5">
+<link rel="stylesheet" href="skin.css?v=1">
 <style>
   body { font-size: 18px; }
-  .sticky { position: sticky; top: 0; z-index: 10; } .track { height: 14px; }
+  .sticky { position: sticky; top: 0; z-index: 10; }
   .top { display: flex; align-items: center; gap: 10px; padding: 10px 20px; background: var(--card); flex-wrap: wrap; margin: 0; }
-  .roomcode { font-family: 'Black Han Sans', sans-serif; font-size: 1.6rem; letter-spacing: .14em; background: var(--yellow); padding: 0 14px 0 18px; border-radius: 999px; border: 3px solid var(--line); box-shadow: 0 3px 0 var(--line); }
+  .roomcode { font-size: 1.5rem; letter-spacing: .14em; padding: 2px 16px 2px 20px; border-radius: 999px; }
   .grp { color: #fff; background: var(--line); padding: 3px 12px; border-radius: 999px; font-size: .8rem; font-weight: 900; margin-left: 8px; } .grp:first-child { margin-left: 0; }
   main { padding: 18px 20px 100px; max-width: 1400px; margin: 0 auto; }
   .ctrl { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; justify-content: center; }
-  .qr { background: #fff; border: 3px solid var(--line); border-radius: 16px; padding: 14px; line-height: 0; display: inline-block; } .qr svg { width: 300px; height: 300px; }
-  .joincode { font-family: 'Black Han Sans', sans-serif; font-size: clamp(6rem, 14vw, 11rem); line-height: 1; letter-spacing: .08em; color: var(--accent); }
+  .qr { background: #fff; border: 1px solid var(--edge); border-radius: 16px; padding: 14px; line-height: 0; display: inline-block; } .qr svg { width: 300px; height: 300px; }
+  .joincode { font-size: clamp(6rem, 14vw, 11rem); line-height: 1; letter-spacing: .08em; color: var(--accent); }
   .joinurl { font-size: 1.5rem; font-weight: 900; word-break: break-all; }
-  .rank { display: grid; grid-template-columns: 70px 1fr auto; gap: 12px; align-items: center; padding: 10px 6px; border-bottom: 2.5px dashed var(--card2); font-size: 1.5rem; font-weight: 800; } .rank .disp { font-size: 2rem; }
+  .rank { display: grid; grid-template-columns: 70px 1fr auto; gap: 12px; align-items: center; padding: 10px 6px; border-bottom: 1px solid var(--edge); font-size: 1.5rem; font-weight: 800; } .rank .disp { font-size: 2rem; }
   .goal { color: var(--sub); font-weight: 700; margin-top: 4px; }
   .btn.lockon { background: var(--accent); color: #fff; }
   /* 설명·영상 화면은 TV 화면의 90%를 채워요 */
@@ -30,7 +29,7 @@
   #v > .tslide.talk ul { gap: 2.8vh; } #v > .tslide.talk li { font-size: clamp(1.4rem, 4.4vh, 3.2rem); }
   #v .vid { width: min(100%, calc(64vh * 16 / 9)); }
 </style>
-<script>try { if (localStorage.getItem('vibe_theme') === 'ppt') document.documentElement.dataset.theme = 'ppt'; } catch (e) { /* */ }</script>
+<script>try { const s = localStorage.getItem('ai16_skin'); if (s === 'light' || s === 'dark') document.documentElement.dataset.theme = s; } catch (e) { /* */ }</script>
 </head>
 <body>
 <div id="demo" class="demo-banner" hidden></div>
@@ -43,9 +42,9 @@
 <script src="config.js?v=1"></script>
 <script src="common.js?v=1"></script>
 <script src="frame.js?v=1"></script>
-<script src="ui.js?v=1"></script>
-<script src="lessons.js?v=5"></script>
-<script src="steps.js?v=5"></script>
+<script src="ui.js?v=2"></script>
+<script src="lessons.js?v=6"></script>
+<script src="steps.js?v=6"></script>
 <script>
 (async function () {
   const { DB, esc, $, toast, acts, watch, joinUrl } = VP, L = L16, main = $('#main'), top = $('#top'), lnav = $('#lnav'), bot = $('#bot'), ov = $('#overlay'), APP = 'ai16';
@@ -65,7 +64,7 @@
   /* ---------- 반 고르기 ---------- */
   function leave() { if (unsub) unsub(); unsub = null; room = ''; data = null; key = ''; view = null; history.replaceState(null, '', location.pathname + (mode === 'demo' ? '?demo=1' : '')); }
   function picker(msg) {
-    leave(); ov.innerHTML = ''; lnav.innerHTML = ''; bot.hidden = true; main.onclick = null; VP.theme(VP.isPpt() ? 'ppt' : '', 0);
+    leave(); ov.innerHTML = ''; lnav.innerHTML = ''; bot.hidden = true; main.onclick = null; VP.theme(VP.skin(), 0);
     top.innerHTML = '<div class="logo">AI <b>게임 공방</b></div><span class="ticket">강사</span>';
     const rs = store.get(RK, []);
     main.innerHTML = `<h1 style="font-size:3rem">오늘 수업할 반을 열어요</h1><p class="lead">인공지능 · 바이브코딩 · AI 윤리 16차시. 반마다 방을 하나 만들면 학생들이 숫자 4개로 들어와요.</p><p role="alert" style="color:var(--bad);font-weight:800;margin:10px 0">${esc(msg || '')}</p>
@@ -79,7 +78,7 @@
     $('#nf').onsubmit = async (e) => {
       e.preventDefault(); const b = $('#nf button'), name = $('#rn').value.trim() || '우리 반'; b.disabled = true; let c = '';
       for (let i = 0; i < 40 && !c; i++) { const x = String(1000 + Math.floor(Math.random() * 9000)); if (!(await DB.get(`rooms/${x}/meta`))) c = x; }
-      if (c && await DB.set(`rooms/${c}`, { meta: { name, app: APP, created: Date.now(), theme: VP.isPpt() ? 'ppt' : null }, phase: { s: null, t: Date.now() } })) open(c); else { b.disabled = false; toast('반을 만들지 못했어요. 인터넷을 확인해 주세요.'); }
+      if (c && await DB.set(`rooms/${c}`, { meta: { name, app: APP, created: Date.now(), theme: VP.skin() || null }, phase: { s: null, t: Date.now() } })) open(c); else { b.disabled = false; toast('반을 만들지 못했어요. 인터넷을 확인해 주세요.'); }
     };
     $('#bf').onsubmit = async (e) => {
       e.preventDefault(); const f = $('#bk').files[0]; if (!f) return toast('백업 파일을 먼저 골라 주세요.');
@@ -99,16 +98,16 @@
 
   /* ---------- 위 줄, 차시 줄, 아래 줄 ---------- */
   function drawTop(force) {
-    const open = L.GAMES.filter((g) => isOpen(g.k)).length, k = [N(), net, ph().lock, open, VP.isPpt(), data.meta.name].join('|');
+    const open = L.GAMES.filter((g) => isOpen(g.k)).length, k = [N(), net, ph().lock, open, VP.skin(), data.meta.name].join('|');
     if (!force && top.dataset.k === k) return; top.dataset.k = k;
     top.innerHTML = `<div class="logo">AI <b>게임 공방</b></div><button class="roomcode" data-do="qr" title="눌러서 QR 크게">${esc(room)}</button><b>${esc(data.meta.name)} · ${N()}명</b><span class="small">${mode === 'demo' ? '체험 모드' : net ? '🟢 실시간' : '🔴 끊김'}</span><span class="grow"></span>
       <button class="btn sm ${ph().lock ? 'lockon' : ''}" data-do="lock" title="학생 화면을 잠시 가려요">${ph().lock ? '👀 집중 중 (풀기)' : '👀 집중시키기'}</button><button class="btn sm" data-do="arc">🎮 게임 열기${open ? ` (${open})` : ''}</button><button class="btn sm" data-do="att">출석</button>
-      <a class="btn sm" href="${esc(joinUrl(room))}" target="_blank" rel="noopener">학생 화면</a><button class="btn sm" data-do="theme">🎨 ${VP.isPpt() ? 'PPT' : '기본'}</button><button class="btn sm" data-do="set">설정</button><button class="btn sm" data-do="pick">반 바꾸기</button>`;
+      <a class="btn sm" href="${esc(joinUrl(room))}" target="_blank" rel="noopener">학생 화면</a><button class="btn sm" data-do="theme" title="누르면 기본 → 밝음 → 어둠 순서로 바뀌고 학생 화면도 같이 바뀌어요">${(VP.SKINS.find((x) => x[0] === VP.skin()) || VP.SKINS[0])[1]}</button><button class="btn sm" data-do="set">설정</button><button class="btn sm" data-do="pick">반 바꾸기</button>`;
   }
   acts(top, {
     qr: showQR, att: attendance, arc: arcade, set: settings, pick: () => picker(),
     lock() { X.setPh({ lock: !ph().lock || null }); },
-    theme() { DB.set(P('meta/theme'), VP.isPpt() ? null : 'ppt'); },
+    theme() { const i = VP.SKINS.findIndex((x) => x[0] === VP.skin()), n = VP.SKINS[(i + 1) % VP.SKINS.length][0]; DB.set(P('meta/theme'), n || null); },
   });
   function go(id) { const s = L.find(id); if (!s) return; DB.set(P('phase'), { s: id, t: Date.now() }); }
   function drawNav() {
