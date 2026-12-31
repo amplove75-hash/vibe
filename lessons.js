@@ -7,6 +7,7 @@
    arcade 예시 게임 열기 (g: game.html의 게임 키)
    plan  기획서 칸 채우기 (k: 기획서 칸)    review 친구 기획서에 의견 주기   refine 의견 보고 기획서 고치기
    prompt 기획서를 프롬프트로     copy 예시 프롬프트 복사하기 (text)     link 실습 사이트 열기 (url, steps)
+   code  코드 직접 고쳐 보기 (code, ex: [코드, 뜻], mission)
    video 유튜브 영상 (v: [영상 ID, 제목, 채널], 첫 영상이 기본)
    build 게임 코드 올리기 (slot: try 연습, game 내 게임)   play 친구 게임 해 보고 의견 주기 (slot)
    show  게임 발표회    award 인기상 투표
@@ -120,6 +121,10 @@ HTML, CSS, 자바스크립트만 써서 파일 하나로 된 웹 게임을 만�
       { t: 'talk', lb: 'HTML·CSS·JS', title: '웹 게임을 만드는 세 가지', pts: ['HTML: 뼈대 (무엇이 있는지 - 버튼, 점수판)', 'CSS: 옷 (어떻게 보이는지 - 색, 크기, 위치)', '자바스크립트: 움직임 (무슨 일이 일어나는지 - 누르면 점수 +1)'], big: '🧱' },
       { t: 'quiz', lb: '색과 크기는?', q: '게임 속 버튼의 색과 크기를 정하는 것은?', o: ['CSS', 'HTML', '자바스크립트'], a: 0, why: 'CSS는 생김새 담당이에요.' },
       { t: 'quiz', lb: '점수 +1은?', q: '버튼을 누르면 점수가 1 오르게 하는 것은?', o: ['자바스크립트', 'CSS', 'HTML'], a: 0, why: '무슨 일이 일어나게 하는 것은 자바스크립트예요.' },
+      {"t": "code", "lb": "① HTML 해 보기", "title": "HTML: 무엇이 있는지 (뼈대)", "code": "<h1>나의 첫 게임</h1>\n<p>점수: <span id=\"score\">0</span></p>\n<button id=\"btn\">눌러!</button>", "ex": [["<h1>…</h1>", "큰 제목"], ["<p>…</p>", "글 한 줄 (문단)"], ["<span id=\"score\">", "점수 숫자가 들어갈 자리. id는 이름표예요"], ["<button>", "누를 수 있는 버튼"]], "mission": ["\"나의 첫 게임\"을 내 게임 이름으로 바꿔 보세요.", "버튼 글자 \"눌러!\"를 다른 말로 바꿔 보세요.", "<p>목숨: 3</p> 한 줄을 더 넣어 보세요."]},
+      {"t": "code", "lb": "② CSS 해 보기", "title": "CSS: 어떻게 보이는지 (옷)", "code": "<style>\n  body { background: #f3f0ff; text-align: center; font-family: sans-serif; }\n  h1 { color: #6d4bff; }\n  #btn { font-size: 30px; padding: 16px 40px; border: none; border-radius: 20px; background: #ff5fa8; color: white; }\n</style>\n<h1>나의 첫 게임</h1>\n<p>점수: <span id=\"score\">0</span></p>\n<button id=\"btn\">눌러!</button>", "ex": [["<style>…</style>", "이 안에 CSS를 써요"], ["background", "배경색"], ["color", "글자색"], ["font-size", "글자 크기"], ["border-radius", "모서리 둥글기"]], "mission": ["배경색 #f3f0ff를 pink나 skyblue로 바꿔 보세요.", "버튼 글자 크기 30px를 60px로 키워 보세요.", "border-radius를 0px로 바꾸면 어떻게 될까요?"]},
+      {"t": "code", "lb": "③ JS 해 보기", "title": "자바스크립트: 무슨 일이 일어나는지 (움직임)", "code": "<style>\n  body { background: #f3f0ff; text-align: center; font-family: sans-serif; }\n  h1 { color: #6d4bff; }\n  #btn { font-size: 30px; padding: 16px 40px; border: none; border-radius: 20px; background: #ff5fa8; color: white; }\n</style>\n<h1>나의 첫 게임</h1>\n<p>점수: <span id=\"score\">0</span></p>\n<button id=\"btn\">눌러!</button>\n<script>\n  let score = 0;\n  document.querySelector('#btn').onclick = function () {\n    score = score + 1;\n    document.querySelector('#score').textContent = score;\n  };\n</script>", "ex": [["let score = 0;", "점수를 기억하는 상자(변수)를 만들어요"], ["onclick = function () { … }", "버튼을 누르면 { } 안의 일을 해요"], ["score = score + 1;", "점수에 1을 더해요"], ["textContent = score;", "화면의 점수 숫자를 바꿔요"]], "mission": ["버튼을 눌러 점수가 오르는지 확인해요.", "score + 1을 score + 10으로 바꿔 보세요.", "도전! if (score >= 100) { alert(\"승리!\"); } 를 점수 바꾸는 줄 아래에 넣어 보세요."]},
+      {"t": "talk", "lb": "코드 정리", "title": "방금 만든 것도 작은 게임이에요", "pts": ["HTML로 버튼과 점수판을 놓고", "CSS로 예쁘게 꾸미고", "자바스크립트로 누르면 점수가 오르게 했어요.", "앞으로는 이 코드를 AI가 써 주고, 우리는 \"무엇을 어떻게\" 말하는 감독이 돼요."], "big": "🎉"},
       { t: 'arcade', lb: '예시 게임', title: '이 게임들도 전부 말로 만들었어요', g: ['buzzer', 'coach', 'snake', 'hurdle'], tip: '두 개 이상 해 보고, 어떤 말(프롬프트)로 만들었을지 상상해 봐요.' },
       { t: 'vote', lb: '최고의 예시', q: '가장 재미있었던 예시 게임은?', o: ['블라인드 버저비터', '감독님이 보고 계셔', '지렁이 사과 먹기', '허들 점프왕'] },
       { t: 'write', lb: '내가 쓴다면', f: [['first', '방금 한 게임을 AI에게 만들어 달라고 한다면, 첫 문장은?', '예: 시계가 2초 뒤 사라지는 슛 게임을 만들어 줘']] },
@@ -201,7 +206,7 @@ HTML, CSS, 자바스크립트만 써서 파일 하나로 된 웹 게임을 만�
   LESSONS.forEach((l, i) => { l.n = i + 1; l.steps.forEach((s, j) => { s.id = `L${i + 1}_${j}`; s.li = i; s.si = j; }); });
   const STEPS = LESSONS.flatMap((l) => l.steps);
   const PARTS = [...new Set(LESSONS.map((l) => l.part))];
-  const ICON = { talk: '📺', quiz: '❓', vote: '🗳️', memo: '📌', write: '✏️', check: '✅', arcade: '🎮', plan: '📋', review: '💬', refine: '🔧', prompt: '🪄', copy: '📋', link: '🔗', video: '🎬', build: '⬆️', play: '🕹️', show: '🎤', award: '🏆' };
+  const ICON = { talk: '📺', quiz: '❓', vote: '🗳️', memo: '📌', write: '✏️', check: '✅', arcade: '🎮', plan: '📋', review: '💬', refine: '🔧', prompt: '🪄', copy: '📋', link: '🔗', video: '🎬', code: '💻', build: '⬆️', play: '🕹️', show: '🎤', award: '🏆' };
   const REACT = [['😂', '웃겨요'], ['🔥', '또 하고 싶어요'], ['💡', '아이디어 좋아요']];
   return { GEMINI, GAMES, PLAN, label, prompt, LESSONS, STEPS, PARTS, ICON, REACT, find: (id) => STEPS.find((s) => s.id === id) };
 })();

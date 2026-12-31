@@ -30,6 +30,19 @@
     document.body.append(ov); play($('#rc', ov), String(code), false); ov.querySelector('[data-do=x]').onclick = () => ov.remove();
   }
 
+  // 코드 연습장: 왼쪽 코드, 오른쪽 결과 (격리된 창에서 실행)
+  function codePad(r, s, onSave) {
+    r.innerHTML = `<div class="g2 codepad"><div class="card"><div class="row" style="margin-bottom:8px"><b class="grow">✍️ 코드 (고쳐 보세요)</b><button class="btn sm" data-do="reset">처음 코드로</button></div><textarea class="input code" id="cd" rows="14" spellcheck="false" aria-label="코드"></textarea></div>
+      <div class="card"><b>▶ 결과 (고치면 바로 바뀌어요)</b><iframe class="cpv" id="cp" sandbox="allow-scripts allow-modals" title="결과"></iframe></div></div>
+      <div class="g2" style="margin-top:18px"><div class="card"><h2 style="margin-bottom:10px">코드 읽는 법</h2>${s.ex.map(([c, m]) => `<div class="exrow"><code>${esc(c)}</code><span>${esc(m)}</span></div>`).join('')}</div>
+      <div class="card"><h2 style="margin-bottom:10px">미션</h2><ol class="howto">${s.mission.map((m) => `<li>${esc(m)}</li>`).join('')}</ol></div></div>`;
+    const ta = $('#cd', r), run = () => { $('#cp', r).srcdoc = `<!DOCTYPE html><meta charset="utf-8">${ta.value}`; };
+    ta.value = s.saved || s.code; run();
+    ta.oninput = () => { later('cp' + s.id, run, 350); if (onSave) onSave(ta.value); };
+    ta.onkeydown = (e) => { if (e.key === 'Tab') { e.preventDefault(); const p = ta.selectionStart; ta.setRangeText('  ', p, ta.selectionEnd, 'end'); ta.oninput(); } };
+    acts(r, { reset() { if (ta.value !== s.code && !confirm('처음 코드로 되돌릴까요?')) return; ta.value = s.code; run(); if (onSave) onSave(null); } });
+  }
+
   /* ======================= 학생 화면 ======================= */
   const S = {
     talk(r, s) {
@@ -121,6 +134,10 @@
     },
     video(r, s) { // 학생은 앞 화면(TV)으로 함께 봐요
       r.innerHTML = `<div class="card center look"><div class="eyes">🎬</div><h2>선생님 화면에서 영상을 함께 봐요</h2><p class="lead" style="margin-top:10px">${esc(s.v[0][1])}</p>${s.ask ? `<div class="mission" style="margin-top:18px;text-align:left"><b>보면서 생각해요</b> ${esc(s.ask)}</div>` : ''}</div>`;
+    },
+    code(r, s, X) {
+      const path = X.P(`ans/${s.id}/${X.cid}`), mine = ((X.d().ans || {})[s.id] || {})[X.cid] || {};
+      codePad(r, { ...s, saved: mine.code }, (v) => later(path, () => DB.set(path, v ? { code: v.slice(0, 6000), at: Date.now() } : null), 900));
     },
     link(r, s) {
       r.innerHTML = `<div class="card"><ol class="howto">${s.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><p class="muted" style="margin:12px 0">${esc(s.tip || '')}</p><a class="btn pri big" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(s.btn || '사이트 열기')}</a></div>`;
@@ -258,6 +275,10 @@
           ${s.v.length > 1 ? `<div class="row" style="margin-top:10px"><span class="small muted">다른 영상:</span>${s.v.map((v, k) => `<button class="btn sm ${k === i ? 'on' : ''}" data-do="pick" data-k="${k}">${esc(v[1])}</button>`).join('')}</div>` : ''}
           ${s.ask ? `<div class="mission" style="margin-top:14px"><b>보면서 생각해요</b> ${esc(s.ask)}</div>` : ''}</div>`; };
       acts(r, { pick(b) { i = +b.dataset.k; draw(); } }); draw();
+    },
+    code(r, s, X) {
+      const box = document.createElement('div'); r.innerHTML = '<p class="muted" id="cc" style="margin-bottom:10px"></p>'; r.append(box); codePad(box, s);
+      return (d) => { const a = Object.values((d.ans || {})[s.id] || {}); $('#cc', r).textContent = `시범을 보이며 함께 고쳐 봐요 · 코드를 고쳐 본 학생 ${a.length}/${X.n()}명`; };
     },
     link(r, s) { r.innerHTML = `<div class="card"><ol class="howto big-list">${s.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><p class="lead" style="margin-top:14px">${esc(s.tip || '')}</p><p style="margin-top:14px"><a class="btn big" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(s.btn || '사이트 열기')} (시범 보이기)</a></p></div>`; },
     copy(r, s) { r.innerHTML = `<div class="card"><h2 class="big" style="margin-bottom:12px">${esc(s.title || '')}</h2><div class="prompt big-text">${esc(s.text)}</div><p class="lead">${esc(s.tip || '')}</p></div>`; },
