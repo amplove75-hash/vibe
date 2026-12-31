@@ -24,6 +24,11 @@
   .rank { display: grid; grid-template-columns: 70px 1fr auto; gap: 12px; align-items: center; padding: 10px 6px; border-bottom: 2.5px dashed var(--card2); font-size: 1.5rem; font-weight: 800; } .rank .disp { font-size: 2rem; }
   .goal { color: var(--sub); font-weight: 700; margin-top: 4px; }
   .btn.lockon { background: var(--accent); color: #fff; }
+  /* 설명·영상 화면은 TV 화면의 90%를 채워요 */
+  #v > .tslide.talk { min-height: calc(100vh - 150px); display: flex; flex-direction: column; justify-content: center; padding: 4vh 5vw; }
+  #v > .tslide.talk .big-emoji { font-size: 11vh; } #v > .tslide.talk h2 { font-size: clamp(2rem, 6.5vh, 4.6rem); margin: 2vh 0 3.5vh; }
+  #v > .tslide.talk ul { gap: 2.8vh; } #v > .tslide.talk li { font-size: clamp(1.4rem, 4.4vh, 3.2rem); }
+  #v .vid { width: min(100%, calc(64vh * 16 / 9)); }
 </style>
 <script>try { if (localStorage.getItem('vibe_theme') === 'ppt') document.documentElement.dataset.theme = 'ppt'; } catch (e) { /* */ }</script>
 </head>
@@ -39,7 +44,7 @@
 <script src="common.js?v=1"></script>
 <script src="frame.js?v=1"></script>
 <script src="ui.js?v=1"></script>
-<script src="lessons.js?v=4"></script>
+<script src="lessons.js?v=5"></script>
 <script src="steps.js?v=5"></script>
 <script>
 (async function () {
@@ -164,7 +169,8 @@
         main.innerHTML = `<div class="row" style="align-items:flex-end"><div class="grow"><h1 data-kick="${l.n}차시 · ${esc(l.part)}">${esc(l.title)}</h1><p class="goal">🎯 ${esc(l.goal)}</p></div></div>
           <div class="stepbar">${l.steps.map((x) => `<button class="step ${x.id === s.id ? 'on' : ''}" data-do="st" data-id="${x.id}">${L.ICON[x.t] || ''} ${esc(x.lb)}</button>`).join('')}</div><div id="v" class="pop"></div>`;
         acts(main.querySelector('.stepbar'), { st: (b) => go(b.dataset.id) });
-        view = (STEP.T[s.t] || STEP.T.talk)($('#v'), s, X) || null; scrollTo(0, 0);
+        view = (STEP.T[s.t] || STEP.T.talk)($('#v'), s, X) || null;
+        if (s.t === 'talk' || s.t === 'video') { const y = $('#v').getBoundingClientRect().top + scrollY - document.querySelector('.sticky').offsetHeight - 6; scrollTo(0, Math.max(0, y)); } else scrollTo(0, 0); // 설명 화면은 화면 가득
       }
     }
     if (view) view(data);
