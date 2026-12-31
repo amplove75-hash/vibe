@@ -33,7 +33,8 @@
   /* ======================= 학생 화면 ======================= */
   const S = {
     talk(r, s) {
-      r.innerHTML = `<div class="card center look"><div class="eyes">👀</div><h2>선생님 화면을 봐요</h2><p class="lead" style="margin-top:10px">${esc(s.title)}</p></div>`;
+      // 강사 화면과 같은 내용을 학생 화면에도 보여 줘요
+      r.innerHTML = `<p class="small muted" style="margin-bottom:8px">👀 선생님 설명을 함께 봐요</p><div class="tslide talk"><div class="big-emoji">${s.big || '📺'}</div><h2>${esc(s.title)}</h2><ul>${s.pts.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>`;
     },
     quiz(r, s, X) {
       const path = X.P(`ans/${s.id}/${X.cid}`);
