@@ -119,6 +119,9 @@
       r.innerHTML = `<div class="card"><p class="lead" style="margin-bottom:12px">${esc(s.tip || '')}</p><div class="prompt">${esc(s.text)}</div><div class="row"><button class="btn pri" data-do="cp">📋 복사하기</button><a class="btn green" href="${L.GEMINI}" target="_blank" rel="noopener noreferrer">Gemini 열기</a></div></div>`;
       acts(r, { cp: () => copy(s.text, '복사했어요! Gemini에 붙여넣으세요.') });
     },
+    video(r, s) { // 학생은 앞 화면(TV)으로 함께 봐요
+      r.innerHTML = `<div class="card center look"><div class="eyes">🎬</div><h2>선생님 화면에서 영상을 함께 봐요</h2><p class="lead" style="margin-top:10px">${esc(s.v[0][1])}</p>${s.ask ? `<div class="mission" style="margin-top:18px;text-align:left"><b>보면서 생각해요</b> ${esc(s.ask)}</div>` : ''}</div>`;
+    },
     link(r, s) {
       r.innerHTML = `<div class="card"><ol class="howto">${s.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><p class="muted" style="margin:12px 0">${esc(s.tip || '')}</p><a class="btn pri big" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(s.btn || '사이트 열기')}</a></div>`;
     },
@@ -246,6 +249,15 @@
       return (d) => { const ps = Object.keys(X.pl());
         $('#pc', r).textContent = `내 말로 고친 학생 ${ps.filter((c) => has((d.prm || {})[c])).length}/${ps.length}명 · 카드를 누르면 프롬프트가 보여요`;
         $('#pl', r).innerHTML = ps.map((c) => { const t = has((d.prm || {})[c]) || L.prompt((d.plan || {})[c]), h = (t.match(/\([^)]*\)/g) || []).length; return `<button class="gcard" data-do="see" data-id="${esc(c)}"><b>${esc(X.nameOf(c))}</b><div class="small">${has((d.prm || {})[c]) ? '✏️ 내 말로 고침' : '자동 프롬프트'}</div><div class="small ${h ? 'bad' : ''}">${h ? `빈칸 ${h}개` : '✔ 빈칸 없음'}</div></button>`; }).join(''); };
+    },
+    video(r, s) {
+      let i = 0;
+      const draw = () => { const [id, title, ch] = s.v[i];
+        r.innerHTML = `<div class="card"><div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+          <div class="row" style="margin-top:12px"><b class="grow">${esc(title)} <span class="muted small">${esc(ch)}</span></b><a class="btn sm" href="https://www.youtube.com/watch?v=${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer">유튜브에서 열기</a></div>
+          ${s.v.length > 1 ? `<div class="row" style="margin-top:10px"><span class="small muted">다른 영상:</span>${s.v.map((v, k) => `<button class="btn sm ${k === i ? 'on' : ''}" data-do="pick" data-k="${k}">${esc(v[1])}</button>`).join('')}</div>` : ''}
+          ${s.ask ? `<div class="mission" style="margin-top:14px"><b>보면서 생각해요</b> ${esc(s.ask)}</div>` : ''}</div>`; };
+      acts(r, { pick(b) { i = +b.dataset.k; draw(); } }); draw();
     },
     link(r, s) { r.innerHTML = `<div class="card"><ol class="howto big-list">${s.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><p class="lead" style="margin-top:14px">${esc(s.tip || '')}</p><p style="margin-top:14px"><a class="btn big" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(s.btn || '사이트 열기')} (시범 보이기)</a></p></div>`; },
     copy(r, s) { r.innerHTML = `<div class="card"><h2 class="big" style="margin-bottom:12px">${esc(s.title || '')}</h2><div class="prompt big-text">${esc(s.text)}</div><p class="lead">${esc(s.tip || '')}</p></div>`; },

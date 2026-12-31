@@ -7,6 +7,7 @@
    arcade 예시 게임 열기 (g: game.html의 게임 키)
    plan  기획서 칸 채우기 (k: 기획서 칸)    review 친구 기획서에 의견 주기   refine 의견 보고 기획서 고치기
    prompt 기획서를 프롬프트로     copy 예시 프롬프트 복사하기 (text)     link 실습 사이트 열기 (url, steps)
+   video 유튜브 영상 (v: [영상 ID, 제목, 채널], 첫 영상이 기본)
    build 게임 코드 올리기 (slot: try 연습, game 내 게임)   play 친구 게임 해 보고 의견 주기 (slot)
    show  게임 발표회    award 인기상 투표
 */
@@ -100,7 +101,9 @@ HTML, CSS, 자바스크립트만 써서 파일 하나로 된 웹 게임을 만�
     ]),
     L('AI 알기', 'AI 윤리 ① AI도 틀리고, 치우친다', 'AI의 환각과 편향을 알고 조심해서 써요.', [
       { t: 'talk', lb: 'AI의 약점', title: 'AI는 자신 있게 틀려요', pts: ['환각: 없는 사실을 그럴듯하게 지어내요.', '편향: 배운 데이터가 한쪽으로 치우치면 AI도 치우쳐요.', '그래서 마지막 판단은 사람이 해요.'], big: '⚠️' },
+      { t: 'video', lb: '영상: 환각', title: '영상으로 보기: AI의 그럴듯한 거짓말, 할루시네이션', v: [['GT4eSxjesFI', '챗GPT의 거짓말, 할루시네이션 사례', '정보통신산업진흥원 NIPA (조코딩)'], ['TSn5HdRI97k', 'AI가 우리를 속이는 이유, AI 할루시네이션', '디몬스터 (세종대왕 맥북 사건)']], ask: '영상 속 AI는 어떤 거짓말을 했나요? 왜 그런 일이 생길까요?' },
       { t: 'quiz', lb: '환각', q: 'AI가 "세종대왕이 화가 나서 노트북을 던진 사건"을 진짜처럼 설명했어요. 이것은?', o: ['환각: 그럴듯한 거짓말', '역사책에 나오는 사실', 'AI의 농담 기능'], a: 0, why: '조선 시대에는 노트북이 없어요. AI는 모르는 것도 아는 척 지어낼 수 있어요.' },
+      { t: 'video', lb: '영상: 편향', title: '영상으로 보기: AI가 차별을 배운다면?', v: [['-9L82h0VhZk', 'AI가 차별을 배우면 이렇게 됩니다', '슬랩 slap'], ['_ZEOZ5zlrjA', '인공지능 윤리기준 [3] 다양성 존중·데이터 관리', 'KISDI 정보통신정책연구원'], ['1xvFW7MM1qY', '데이터 편향성과 AI', '쓰로인훈쌤']], ask: 'AI는 어디에서 편견을 배웠나요? 2차시 가위바위보 실험과 닮은 점은?' },
       { t: 'quiz', lb: '편향', q: '어느 회사가 예전 합격자 자료로 AI 면접관을 만들었더니 한쪽 성별만 뽑았어요. 왜일까요?', o: ['예전 자료가 한쪽으로 치우쳐 있어서', 'AI가 원래 그 성별을 좋아해서', '그냥 우연이라서'], a: 0, why: '데이터가 치우치면 AI도 똑같이 치우쳐요. 이것을 편향이라고 해요.' },
       { t: 'vote', lb: 'AI 숙제', q: 'AI가 써 준 글을 그대로 내면 내 숙제일까요?', o: ['내 숙제다', '내 숙제가 아니다', '어떻게 썼느냐에 따라 다르다'], why: true },
       { t: 'vote', lb: '딥페이크', q: '친구 얼굴로 AI 합성 사진을 만들어 단톡방에 올린다면?', o: ['그냥 재미있는 장난', '친구가 허락해도 조심해야 한다', '범죄가 될 수 있다'], why: true },
@@ -194,7 +197,7 @@ HTML, CSS, 자바스크립트만 써서 파일 하나로 된 웹 게임을 만�
   LESSONS.forEach((l, i) => { l.n = i + 1; l.steps.forEach((s, j) => { s.id = `L${i + 1}_${j}`; s.li = i; s.si = j; }); });
   const STEPS = LESSONS.flatMap((l) => l.steps);
   const PARTS = [...new Set(LESSONS.map((l) => l.part))];
-  const ICON = { talk: '📺', quiz: '❓', vote: '🗳️', memo: '📌', write: '✏️', check: '✅', arcade: '🎮', plan: '📋', review: '💬', refine: '🔧', prompt: '🪄', copy: '📋', link: '🔗', build: '⬆️', play: '🕹️', show: '🎤', award: '🏆' };
+  const ICON = { talk: '📺', quiz: '❓', vote: '🗳️', memo: '📌', write: '✏️', check: '✅', arcade: '🎮', plan: '📋', review: '💬', refine: '🔧', prompt: '🪄', copy: '📋', link: '🔗', video: '🎬', build: '⬆️', play: '🕹️', show: '🎤', award: '🏆' };
   const REACT = [['😂', '웃겨요'], ['🔥', '또 하고 싶어요'], ['💡', '아이디어 좋아요']];
   return { GEMINI, GAMES, PLAN, label, prompt, LESSONS, STEPS, PARTS, ICON, REACT, find: (id) => STEPS.find((s) => s.id === id) };
 })();
